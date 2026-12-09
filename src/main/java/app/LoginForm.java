@@ -56,7 +56,6 @@ public class LoginForm extends javax.swing.JFrame {
         lblLogo.setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 0, 4, 0));
         lblLogo.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         lblLogo.setIconTextGap(8);
-        lblLogo.setIgnoreRepaint(true);
         lblLogo.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
         getContentPane().add(lblLogo, java.awt.BorderLayout.PAGE_START);
 
@@ -128,13 +127,15 @@ public class LoginForm extends javax.swing.JFrame {
         String username = txtUser.getText().trim();
         char[] password = pwdPass.getPassword();
 
+        if (username.isEmpty() || password.length == 0) {
+            JOptionPane.showMessageDialog(this, "Въведете потребител и парола",
+                    "Вход", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
         try {
             User user = userRepo.login(username, password);
-            if (txtUser.getText().trim().isEmpty() || pwdPass.getPassword().length == 0) {
-                JOptionPane.showMessageDialog(this, "Въведете потребител и парола.",
-                        "Вход", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
+
             if (user != null) {
                 if (user.isAdmin()) {
                     JOptionPane.showMessageDialog(this, "Добре дошли, администратор!");
@@ -148,7 +149,7 @@ public class LoginForm extends javax.swing.JFrame {
                 pwdPass.setText("");
                 attempts++;
                 if (attempts >= 3) {
-                    JOptionPane.showMessageDialog(this, "Достъпът е блокиран.",
+                    JOptionPane.showMessageDialog(this, "Достъпът е блокиран",
                             "Грешка", JOptionPane.ERROR_MESSAGE);
                     btnLogin.setEnabled(false);
                     btnLogin.setBorderPainted(true);
