@@ -106,6 +106,7 @@ public class LoginForm extends javax.swing.JFrame {
         btnRegister.setForeground(new java.awt.Color(30, 42, 58));
         btnRegister.setText("Регистрация");
         btnRegister.setPreferredSize(new java.awt.Dimension(150, 34));
+        btnRegister.addActionListener(this::btnRegisterActionPerformed);
         pnlLinks.add(btnRegister);
 
         btnGuest.setFont(btnGuest.getFont());
@@ -163,6 +164,10 @@ public class LoginForm extends javax.swing.JFrame {
                     "Грешка", JOptionPane.ERROR_MESSAGE);
 
         }    }//GEN-LAST:event_btnLoginActionPerformed
+
+    private void btnRegisterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegisterActionPerformed
+        new RegisterForm(db).setVisible(true);
+    }//GEN-LAST:event_btnRegisterActionPerformed
 
     public static void main(String[] args) {
         FlatLightLaf.setup();
