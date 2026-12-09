@@ -49,7 +49,8 @@ public class LoginForm extends javax.swing.JFrame {
         setTitle("Вход - CinemaHub");
         setResizable(false);
 
-        lblLogo.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
+        lblLogo.setFont(lblLogo.getFont().deriveFont(lblLogo.getFont().getStyle() | java.awt.Font.BOLD, lblLogo.getFont().getSize()+5));
+        lblLogo.setForeground(new java.awt.Color(30, 42, 58));
         lblLogo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblLogo.setText("CinemaHub");
         lblLogo.setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 0, 4, 0));
@@ -64,6 +65,7 @@ public class LoginForm extends javax.swing.JFrame {
 
         pnlUser.setLayout(new java.awt.GridLayout(2, 1, 0, 4));
 
+        lblUser.setForeground(new java.awt.Color(83, 83, 84));
         lblUser.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         lblUser.setText("Потребител");
         pnlUser.add(lblUser);
@@ -75,6 +77,7 @@ public class LoginForm extends javax.swing.JFrame {
 
         pnlPass.setLayout(new java.awt.GridLayout(2, 1, 0, 4));
 
+        lblPass.setForeground(new java.awt.Color(83, 83, 84));
         lblPass.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         lblPass.setText("Парола");
         pnlPass.add(lblPass);
@@ -87,24 +90,34 @@ public class LoginForm extends javax.swing.JFrame {
         getContentPane().add(pnlFields, java.awt.BorderLayout.CENTER);
 
         pnlButtons.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 30, 20, 30));
-        pnlButtons.setLayout(new java.awt.GridLayout(2, 1, 0, 8));
+        pnlButtons.setLayout(new java.awt.BorderLayout(0, 8));
 
+        btnLogin.setBackground(new java.awt.Color(30, 42, 58));
+        btnLogin.setFont(btnLogin.getFont().deriveFont(btnLogin.getFont().getStyle() | java.awt.Font.BOLD));
+        btnLogin.setForeground(new java.awt.Color(242, 177, 52));
         btnLogin.setText("Вход");
+        btnLogin.setBorderPainted(false);
         btnLogin.setPreferredSize(new java.awt.Dimension(150, 36));
         btnLogin.addActionListener(this::btnLoginActionPerformed);
-        pnlButtons.add(btnLogin);
+        pnlButtons.add(btnLogin, java.awt.BorderLayout.NORTH);
 
-        pnlLinks.setLayout(new java.awt.GridLayout(1, 2, 8, 0));
+        pnlLinks.setLayout(new java.awt.GridLayout(2, 1, 8, 0));
 
+        btnRegister.setFont(btnRegister.getFont());
+        btnRegister.setForeground(new java.awt.Color(30, 42, 58));
         btnRegister.setText("Регистрация");
         btnRegister.setPreferredSize(new java.awt.Dimension(150, 34));
         pnlLinks.add(btnRegister);
 
-        btnGuest.setText("Влез като гост");
+        btnGuest.setFont(btnGuest.getFont());
+        btnGuest.setForeground(new java.awt.Color(30, 42, 58));
+        btnGuest.setText("Влез като гост →");
+        btnGuest.setBorderPainted(false);
+        btnGuest.setContentAreaFilled(false);
         btnGuest.setPreferredSize(new java.awt.Dimension(150, 34));
         pnlLinks.add(btnGuest);
 
-        pnlButtons.add(pnlLinks);
+        pnlButtons.add(pnlLinks, java.awt.BorderLayout.CENTER);
 
         getContentPane().add(pnlButtons, java.awt.BorderLayout.SOUTH);
 
@@ -117,6 +130,11 @@ public class LoginForm extends javax.swing.JFrame {
 
         try {
             User user = userRepo.login(username, password);
+            if (txtUser.getText().trim().isEmpty() || pwdPass.getPassword().length == 0) {
+                JOptionPane.showMessageDialog(this, "Въведете потребител и парола.",
+                        "Вход", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
             if (user != null) {
                 if (user.isAdmin()) {
                     JOptionPane.showMessageDialog(this, "Добре дошли, администратор!");
@@ -133,6 +151,7 @@ public class LoginForm extends javax.swing.JFrame {
                     JOptionPane.showMessageDialog(this, "Достъпът е блокиран.",
                             "Грешка", JOptionPane.ERROR_MESSAGE);
                     btnLogin.setEnabled(false);
+                    btnLogin.setBorderPainted(true);
                 } else {
                     JOptionPane.showMessageDialog(this, "Грешно име или парола. Остават опити: " + (3 - attempts),
                             "Грешка", JOptionPane.ERROR_MESSAGE);
@@ -146,6 +165,9 @@ public class LoginForm extends javax.swing.JFrame {
 
     public static void main(String[] args) {
         FlatLightLaf.setup();
+        javax.swing.UIManager.put("Button.arc", 12);
+        javax.swing.UIManager.put("Component.arc", 12);
+        javax.swing.UIManager.put("TextComponent.arc", 12);
         java.awt.EventQueue.invokeLater(() -> {
             Path file = Path.of("cinemahub.db");
             if (!Files.exists(file)) {
