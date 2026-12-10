@@ -25,4 +25,17 @@ public class HallRepository {
         }
         return list;
     }
+    public void insert(Hall h) throws SQLException {
+        String sql = """
+                     INSERT INTO halls (name, type, rows_count, seats_per_row)
+                     VALUES (?, ?, ?, ?)
+                     """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, h.getName());
+            stmt.setString(2, h.getType());
+            stmt.setInt(3, h.getRowsCount());
+            stmt.setInt(4, h.getSeatsPerRow());
+            stmt.executeUpdate();
+        }
+    }
 }

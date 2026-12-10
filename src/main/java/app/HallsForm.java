@@ -5,6 +5,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.JComboBox;
+import javax.swing.JTextField;
 
 public class HallsForm extends javax.swing.JFrame {
     
@@ -34,6 +36,68 @@ public class HallsForm extends javax.swing.JFrame {
                     "Грешка", JOptionPane.ERROR_MESSAGE);
         }
     }
+    private Hall showHallDialog(Hall old) {
+        JTextField txtName = new JTextField(15);
+        JComboBox<String> cmbType = new JComboBox<>(new String[]{"2D", "3D", "IMAX"});
+        JTextField txtRows = new JTextField(5);
+        JTextField txtSeats = new JTextField(5);
+
+        if (old != null) {
+            txtName.setText(old.getName());
+            cmbType.setSelectedItem(old.getType());
+            txtRows.setText(String.valueOf(old.getRowsCount()));
+            txtSeats.setText(String.valueOf(old.getSeatsPerRow()));
+        }
+
+        Object[] fields = {
+            "Име на залата:", txtName,
+            "Тип:", cmbType,
+            "Брой редове (1-26):", txtRows,
+            "Места на ред (1-30):", txtSeats
+        };
+        String title = (old == null) ? "Нова зала" : "Промяна на зала";
+        int answer = JOptionPane.showConfirmDialog(this, fields, title,
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (answer != JOptionPane.OK_OPTION) {
+            return null;
+        }
+
+        String name = txtName.getText().trim();
+        if (name.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Въведете име на залата.",
+                    "Грешка", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+
+        int rows;
+        int seats;
+        try {
+            rows = Integer.parseInt(txtRows.getText().trim());
+            seats = Integer.parseInt(txtSeats.getText().trim());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Редовете и местата трябва да са цели числа.",
+                    "Грешка", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+
+        if (rows < 1 || rows > 26) {
+            JOptionPane.showMessageDialog(this, "Редовете трябва да са от 1 до 26.",
+                    "Грешка", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+        if (seats < 1 || seats > 30) {
+            JOptionPane.showMessageDialog(this, "Местата на ред трябва да са от 1 до 30.",
+                    "Грешка", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+
+        String type = (String) cmbType.getSelectedItem();
+        if (old == null) {
+            return new Hall(name, type, rows, seats);
+        }
+        return new Hall(old.getId(), name, type, rows, seats);
+    }
+        
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -93,6 +157,7 @@ public class HallsForm extends javax.swing.JFrame {
         btnAdd.setText("Добави");
         btnAdd.setBorderPainted(false);
         btnAdd.setPreferredSize(new java.awt.Dimension(120, 36));
+        btnAdd.addActionListener(this::btnAddActionPerformed);
         pnlButtons.add(btnAdd);
 
         btnEdit.setForeground(new java.awt.Color(30, 42, 58));
@@ -109,6 +174,21 @@ public class HallsForm extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
+        Hall hall = showHallDialog(null);
+        if (hall == null) {
+            return;
+        }
+        try {
+            hallRepo.insert(hall);
+            loadHalls();
+            JOptionPane.showMessageDialog(this, "Залата е добавена.");
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(),
+                    "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnAddActionPerformed
 
     /**
      * @param args the command line arguments
