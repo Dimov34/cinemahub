@@ -66,7 +66,7 @@ public class LoginForm extends javax.swing.JFrame {
 
         lblUser.setForeground(new java.awt.Color(83, 83, 84));
         lblUser.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        lblUser.setText("Потребител");
+        lblUser.setText("Логин или имейл");
         pnlUser.add(lblUser);
 
         txtUser.setColumns(24);

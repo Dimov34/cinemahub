@@ -1,5 +1,8 @@
 package app;
 
+import java.sql.SQLException;
+import javax.swing.JOptionPane;
+
 public class RegisterForm extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(RegisterForm.class.getName());
@@ -117,6 +120,7 @@ public class RegisterForm extends javax.swing.JFrame {
         btnSave.setText("Регистрирай");
         btnSave.setBorderPainted(false);
         btnSave.setPreferredSize(new java.awt.Dimension(150, 38));
+        btnSave.addActionListener(this::btnSaveActionPerformed);
         pnlButtons.add(btnSave);
 
         getContentPane().add(pnlButtons, java.awt.BorderLayout.SOUTH);
@@ -127,6 +131,66 @@ public class RegisterForm extends javax.swing.JFrame {
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
         dispose();
     }//GEN-LAST:event_btnCancelActionPerformed
+
+    private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
+        String name = txtName.getText().trim();
+        String email = txtEmail.getText().trim();
+        String username = txtUser.getText().trim();
+        char[] pass = pwdPass.getPassword();
+        char[] pass2 = pwdPass2.getPassword();
+
+        if (name.isEmpty() || email.isEmpty() || username.isEmpty() || pass.length == 0) {
+            JOptionPane.showMessageDialog(this, "Попълнете всички полета",
+                    "Регистрация", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (!email.contains("@")) {
+            JOptionPane.showMessageDialog(this, "Невалиден имейл",
+                    "Регистрация", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (username.length() < 3) {
+            JOptionPane.showMessageDialog(this, "Логинът трябва да е поне 3 символа",
+                    "Регистрация", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if (pass.length < 4) {
+            JOptionPane.showMessageDialog(this, "Паролата трябва да е поне 4 символа",
+                    "Регистрация", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (!new String(pass).equals(new String(pass2))) {
+            JOptionPane.showMessageDialog(this, "Паролите не съвпадат",
+                    "Регистрация", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if (!chkTerms.isSelected()) {
+            JOptionPane.showMessageDialog(this, "Трябва да приемете общите условия",
+                    "Регистрация", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        try {
+            if (userRepo.usernameExists(username)) {
+                JOptionPane.showMessageDialog(this, "Този логин вече е зает",
+                        "Регистрация", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            if (userRepo.emailExists(email)) {
+                JOptionPane.showMessageDialog(this, "Този имейл вече е регистриран",
+                        "Регистрация", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            userRepo.insert(new User(name, email, username), pass);
+            JOptionPane.showMessageDialog(this, "Регистрацията е успешна");
+            dispose();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(),
+                    "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnSaveActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
