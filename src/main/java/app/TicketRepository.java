@@ -27,4 +27,18 @@ public class TicketRepository {
         }
         return list;
     }
+    public void insert(Ticket t) throws SQLException {
+        String sql = """
+                     INSERT INTO tickets (user_id, screening_id, seat_row, seat_no, price, bought_at)
+                     VALUES (?, ?, ?, ?, ?, strftime('%Y-%m-%d %H:%M', 'now', 'localtime'))
+                     """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, t.getUserId());
+            stmt.setInt(2, t.getScreeningId());
+            stmt.setString(3, t.getSeatRow());
+            stmt.setInt(4, t.getSeatNo());
+            stmt.setDouble(5, t.getPrice());
+            stmt.executeUpdate();
+        }
+    }
 }

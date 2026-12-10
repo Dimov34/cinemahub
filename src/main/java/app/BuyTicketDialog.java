@@ -74,12 +74,32 @@ public class BuyTicketDialog {
                 JOptionPane.showMessageDialog(parent, "Място " + row + seat + " е заето. Изберете друго.",
                         "Внимание", JOptionPane.WARNING_MESSAGE);
             }
-            JOptionPane.showMessageDialog(parent, "Избрахте място " + row + seat + ".");
-            return false;
+            int confirm = JOptionPane.showConfirmDialog(parent,
+                    "Купувате място " + row + seat + " за " + String.format("%.2f €", s.getPrice()) + "?",
+                    "Потвърждение", JOptionPane.YES_NO_OPTION);
+            if (confirm != JOptionPane.YES_OPTION) {
+                return false;
+            }
 
+            Ticket ticket = new Ticket(user.getId(), s.getId(), row, seat, s.getPrice(), null);
+            ticketRepo.insert(ticket);
+
+            UserRepository userRepo = new UserRepository(db);
+            userRepo.addPoints(user.getId(), 10);
+            user.setPoints(user.getPoints() + 10);
+
+            JOptionPane.showMessageDialog(parent,
+                    "Билетът е купен успешно!\nМясто: " + row + seat + "\nПолучихте 10 точки.");
+            return true;
+            
         } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(parent, "Грешка с базата:\n" + ex.getMessage(),
-                    "Грешка", JOptionPane.ERROR_MESSAGE);
+            if (ex.getMessage().contains("UNIQUE")) {
+                JOptionPane.showMessageDialog(parent, "Това място току-що беше купено. Опитайте отново.",
+                        "Внимание", JOptionPane.WARNING_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(parent, "Грешка с базата:\n" + ex.getMessage(),
+                        "Грешка", JOptionPane.ERROR_MESSAGE);
+            }
             return false;
         }
     }
@@ -95,5 +115,7 @@ public class BuyTicketDialog {
         Screening s = new Screening(7, 3, 1, "2026-12-14", "14:40", 14.50, "Код: Орион", "Зала 1", 2);
         boolean bought = show(null, db, user, s);
         System.out.println("Купен: " + bought);
+        User fromDb = new UserRepository(db).login("ivan", "1234".toCharArray());
+        System.out.println("Точки в базата: " + fromDb.getPoints());
     }
 }
