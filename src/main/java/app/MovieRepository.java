@@ -18,8 +18,7 @@ public class MovieRepository {
                      ORDER BY title
                      """;
         ArrayList<Movie> list = new ArrayList<>();
-        try (PreparedStatement stmt = conn.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
+        try (PreparedStatement stmt = conn.prepareStatement(sql); ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
                 list.add(readMovie(rs));
             }
@@ -52,5 +51,16 @@ public class MovieRepository {
         return new Movie(rs.getInt("id"), rs.getString("title"), rs.getString("genre"),
                 rs.getInt("duration_min"), rs.getInt("age_rating"), rs.getString("premiere"),
                 rs.getString("description"), rs.getString("poster"));
+    }
+
+    public ArrayList<String> loadGenres() throws SQLException {
+        String sql = "SELECT DISTINCT genre FROM movies ORDER BY genre";
+        ArrayList<String> list = new ArrayList<>();
+        try (PreparedStatement stmt = conn.prepareStatement(sql); ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                list.add(rs.getString("genre"));
+            }
+        }
+        return list;
     }
 }
