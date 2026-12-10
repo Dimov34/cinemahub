@@ -77,4 +77,21 @@ public class HallRepository {
             stmt.executeUpdate();
         }
     }
+    public Hall findById(int id) throws SQLException {
+        String sql = """
+                     SELECT id, name, type, rows_count, seats_per_row
+                     FROM halls
+                     WHERE id = ?
+                     """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return new Hall(rs.getInt("id"), rs.getString("name"), rs.getString("type"),
+                            rs.getInt("rows_count"), rs.getInt("seats_per_row"));
+                }
+            }
+        }
+        return null;
+    }
 }
