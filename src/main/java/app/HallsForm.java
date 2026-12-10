@@ -169,6 +169,7 @@ public class HallsForm extends javax.swing.JFrame {
         btnDelete.setForeground(new java.awt.Color(30, 42, 58));
         btnDelete.setText("Изтрий");
         btnDelete.setPreferredSize(new java.awt.Dimension(120, 36));
+        btnDelete.addActionListener(this::btnDeleteActionPerformed);
         pnlButtons.add(btnDelete);
 
         getContentPane().add(pnlButtons, java.awt.BorderLayout.PAGE_END);
@@ -213,6 +214,38 @@ public class HallsForm extends javax.swing.JFrame {
                     "Грешка", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnEditActionPerformed
+
+    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        int row = tblHalls.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Изберете зала от таблицата.",
+                    "Внимание", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Hall hall = halls.get(row);
+        int answer = JOptionPane.showConfirmDialog(this,
+                "Сигурни ли сте, че искате да изтриете " + hall.getName() + "?",
+                "Изтриване", JOptionPane.YES_NO_OPTION);
+        if (answer != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            if (hallRepo.hasScreenings(hall.getId())) {
+                JOptionPane.showMessageDialog(this,
+                        "Залата не може да бъде изтрита, защото има прожекции в нея.",
+                        "Внимание", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            hallRepo.delete(hall.getId());
+            loadHalls();
+            JOptionPane.showMessageDialog(this, "Залата е изтрита.");
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(),
+                    "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnDeleteActionPerformed
 
     /**
      * @param args the command line arguments

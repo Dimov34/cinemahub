@@ -53,4 +53,28 @@ public class HallRepository {
             stmt.executeUpdate();
         }
     }
+    public boolean hasScreenings(int hallId) throws SQLException {
+        String sql = """
+                     SELECT COUNT(*)
+                     FROM screenings
+                     WHERE hall_id = ?
+                     """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, hallId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) > 0;
+            }
+        }
+    }
+    public void delete(int id) throws SQLException {
+        String sql = """
+                     DELETE FROM halls
+                     WHERE id = ?
+                     """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            stmt.executeUpdate();
+        }
+    }
 }
