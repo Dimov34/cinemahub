@@ -115,6 +115,7 @@ public class LoginForm extends javax.swing.JFrame {
         btnGuest.setBorderPainted(false);
         btnGuest.setContentAreaFilled(false);
         btnGuest.setPreferredSize(new java.awt.Dimension(150, 34));
+        btnGuest.addActionListener(this::btnGuestActionPerformed);
         pnlLinks.add(btnGuest);
 
         pnlButtons.add(pnlLinks, java.awt.BorderLayout.CENTER);
@@ -168,6 +169,12 @@ public class LoginForm extends javax.swing.JFrame {
     private void btnRegisterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegisterActionPerformed
         new RegisterForm(db).setVisible(true);
     }//GEN-LAST:event_btnRegisterActionPerformed
+
+    private void btnGuestActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuestActionPerformed
+        JOptionPane.showMessageDialog(this, "Добре дошли, гост!");
+// new ClientForm(db, null).setVisible(true);
+// dispose();
+    }//GEN-LAST:event_btnGuestActionPerformed
 
     public static void main(String[] args) {
         FlatLightLaf.setup();
