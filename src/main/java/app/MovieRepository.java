@@ -63,4 +63,21 @@ public class MovieRepository {
         }
         return list;
     }
+
+    public void insert(Movie m) throws SQLException {
+        String sql = """
+                     INSERT INTO movies (title, genre, duration_min, age_rating, premiere, description, poster)
+                     VALUES (?, ?, ?, ?, ?, ?, ?)
+                     """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, m.getTitle());
+            stmt.setString(2, m.getGenre());
+            stmt.setInt(3, m.getDurationMin());
+            stmt.setInt(4, m.getAgeRating());
+            stmt.setString(5, m.getPremiere());
+            stmt.setString(6, m.getDescription());
+            stmt.setString(7, m.getPoster());
+            stmt.executeUpdate();
+        }
+    }
 }

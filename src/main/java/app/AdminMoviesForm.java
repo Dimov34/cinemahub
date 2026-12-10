@@ -2,8 +2,7 @@ package app;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
-import javax.swing.JOptionPane;
-import javax.swing.ListSelectionModel;
+import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
 public class AdminMoviesForm extends javax.swing.JFrame {
@@ -20,6 +19,7 @@ public class AdminMoviesForm extends javax.swing.JFrame {
         movieRepo = new MovieRepository(db);
         initComponents();
         setLocationRelativeTo(null);
+        setSize(1000, 650);
 
         model = (DefaultTableModel) tblMovies.getModel();
         model.setColumnIdentifiers(new String[]{"ID", "Заглавие", "Жанр", "Минути", "Възраст", "Премиера"});
@@ -59,6 +59,109 @@ public class AdminMoviesForm extends javax.swing.JFrame {
             lblStatus.setText("Няма избран филм");
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(), "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private Movie askMovie(String dialogTitle, Movie old) {
+        JTextField fldTitle = new JTextField(old == null ? "" : old.getTitle());
+        JTextField fldGenre = new JTextField(old == null ? "" : old.getGenre());
+        JTextField fldMinutes = new JTextField(old == null ? "" : String.valueOf(old.getDurationMin()));
+        JTextField fldAge = new JTextField(old == null ? "" : String.valueOf(old.getAgeRating()));
+        JTextField fldPremiere = new JTextField(old == null ? "" : old.getPremiere());
+        JTextArea areaDesc = new JTextArea(4, 20);
+        areaDesc.setLineWrap(true);
+        areaDesc.setWrapStyleWord(true);
+        if (old != null && old.getDescription() != null) {
+            areaDesc.setText(old.getDescription());
+        }
+        JComboBox<String> cmbPoster = new JComboBox<>(new String[]{"(без постер)", "balon.jpg", "far.jpg",
+            "nosht_vlak.jpg", "orion.jpg", "planina.jpg", "reka.jpg", "smyah.jpg", "zima.jpg"});
+        if (old != null && old.getPoster() != null) {
+            cmbPoster.setSelectedItem(old.getPoster());
+        }
+
+        Object[] message = {
+            "Заглавие:", fldTitle,
+            "Жанр:", fldGenre,
+            "Минути:", fldMinutes,
+            "Възраст (напр. 12):", fldAge,
+            "Премиера (гггг-мм-дд):", fldPremiere,
+            "Описание:", new JScrollPane(areaDesc),
+            "Постер:", cmbPoster
+        };
+
+        while (true) {
+            int result = JOptionPane.showConfirmDialog(this, message, dialogTitle,
+                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+            if (result != JOptionPane.OK_OPTION) {
+                return null;
+            }
+
+            String title = fldTitle.getText().trim();
+            String genre = fldGenre.getText().trim();
+            String premiere = fldPremiere.getText().trim();
+            String description = areaDesc.getText().trim();
+
+            if (title.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Въведете заглавие.", "Грешка", JOptionPane.ERROR_MESSAGE);
+                continue;
+            }
+            if (genre.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Въведете жанр.", "Грешка", JOptionPane.ERROR_MESSAGE);
+                continue;
+            }
+
+            int minutes;
+            try {
+                minutes = Integer.parseInt(fldMinutes.getText().trim());
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Минутите трябва да са цяло число.", "Грешка", JOptionPane.ERROR_MESSAGE);
+                continue;
+            }
+            if (minutes <= 0) {
+                JOptionPane.showMessageDialog(this, "Минутите трябва да са повече от 0.", "Грешка", JOptionPane.ERROR_MESSAGE);
+                continue;
+            }
+
+            int age;
+            try {
+                age = Integer.parseInt(fldAge.getText().trim());
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Възрастта трябва да е цяло число.", "Грешка", JOptionPane.ERROR_MESSAGE);
+                continue;
+            }
+            if (age < 0 || age > 21) {
+                JOptionPane.showMessageDialog(this, "Възрастта трябва да е между 0 и 21.", "Грешка", JOptionPane.ERROR_MESSAGE);
+                continue;
+            }
+
+            String[] parts = premiere.split("-");
+            boolean dateOk = parts.length == 3 && parts[0].length() == 4
+                    && parts[1].length() == 2 && parts[2].length() == 2;
+            if (dateOk) {
+                try {
+                    Integer.parseInt(parts[0]);
+                    int month = Integer.parseInt(parts[1]);
+                    int day = Integer.parseInt(parts[2]);
+                    dateOk = month >= 1 && month <= 12 && day >= 1 && day <= 31;
+                } catch (NumberFormatException ex) {
+                    dateOk = false;
+                }
+            }
+            if (!dateOk) {
+                JOptionPane.showMessageDialog(this, "Премиерата трябва да е във формат гггг-мм-дд (напр. 2026-12-25).",
+                        "Грешка", JOptionPane.ERROR_MESSAGE);
+                continue;
+            }
+
+            if (description.isEmpty()) {
+                description = null;
+            }
+            String poster = null;
+            if (cmbPoster.getSelectedIndex() > 0) {
+                poster = cmbPoster.getSelectedItem().toString();
+            }
+            return new Movie(title, genre, minutes, age, premiere, description, poster);
         }
     }
 
@@ -155,6 +258,7 @@ public class AdminMoviesForm extends javax.swing.JFrame {
         jPanel4.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
 
         jButton1.setText("Добави...");
+        jButton1.addActionListener(this::jButton1ActionPerformed);
         jPanel4.add(jButton1);
 
         jButton2.setText("Промени...");
@@ -253,6 +357,20 @@ public class AdminMoviesForm extends javax.swing.JFrame {
                 m.getPremiere(), description));
         lblStatus.setText("Избран: " + m.getTitle() + " (ID " + m.getId() + ")");
     }//GEN-LAST:event_tblMoviesMouseClicked
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        Movie m = askMovie("Добави филм", null);
+        if (m == null) {
+            return;
+        }
+        try {
+            movieRepo.insert(m);
+            loadGenres();
+            loadTable();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(), "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_jButton1ActionPerformed
 
     public static void main(String args[]) {
         com.formdev.flatlaf.FlatLightLaf.setup();
