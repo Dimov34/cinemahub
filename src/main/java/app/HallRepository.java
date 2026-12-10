@@ -38,4 +38,19 @@ public class HallRepository {
             stmt.executeUpdate();
         }
     }
+    public void update(Hall h) throws SQLException {
+        String sql = """
+                     UPDATE halls
+                     SET name = ?, type = ?, rows_count = ?, seats_per_row = ?
+                     WHERE id = ?
+                     """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, h.getName());
+            stmt.setString(2, h.getType());
+            stmt.setInt(3, h.getRowsCount());
+            stmt.setInt(4, h.getSeatsPerRow());
+            stmt.setInt(5, h.getId());
+            stmt.executeUpdate();
+        }
+    }
 }

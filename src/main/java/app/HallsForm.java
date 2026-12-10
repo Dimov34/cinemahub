@@ -163,6 +163,7 @@ public class HallsForm extends javax.swing.JFrame {
         btnEdit.setForeground(new java.awt.Color(30, 42, 58));
         btnEdit.setText("Промени");
         btnEdit.setPreferredSize(new java.awt.Dimension(120, 36));
+        btnEdit.addActionListener(this::btnEditActionPerformed);
         pnlButtons.add(btnEdit);
 
         btnDelete.setForeground(new java.awt.Color(30, 42, 58));
@@ -189,6 +190,29 @@ public class HallsForm extends javax.swing.JFrame {
                     "Грешка", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnAddActionPerformed
+
+    private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
+        int row = tblHalls.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Изберете зала от таблицата.",
+                    "Внимание", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Hall old = halls.get(row);
+        Hall hall = showHallDialog(old);
+        if (hall == null) {
+            return;
+        }
+        try {
+            hallRepo.update(hall);
+            loadHalls();
+            JOptionPane.showMessageDialog(this, "Залата е променена.");
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(),
+                    "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnEditActionPerformed
 
     /**
      * @param args the command line arguments
