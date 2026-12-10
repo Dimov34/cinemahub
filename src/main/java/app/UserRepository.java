@@ -74,4 +74,15 @@ public class UserRepository {
             stmt.executeUpdate();
         }
     }
+
+    public void addPoints(int userId, int points) throws SQLException {
+        String sql = """
+                 UPDATE users SET points = points + ? WHERE id = ?
+                 """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, points);
+            stmt.setInt(2, userId);
+            stmt.executeUpdate();
+        }
+    }
 }

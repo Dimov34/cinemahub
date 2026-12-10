@@ -217,6 +217,9 @@
                   <Dimension value="[150, 34]"/>
                 </Property>
               </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnGuestActionPerformed"/>
+              </Events>
             </Component>
           </SubComponents>
         </Container>
