@@ -1,13 +1,66 @@
 package app;
 
+import java.sql.SQLException;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
+import javax.swing.ListSelectionModel;
+import javax.swing.table.DefaultTableModel;
+
 public class AdminMoviesForm extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AdminMoviesForm.class.getName());
 
-    public AdminMoviesForm() {
+    private final Connect db;
+    private final MovieRepository movieRepo;
+    private final DefaultTableModel model;
+    private ArrayList<Movie> movies = new ArrayList<>();
+
+    public AdminMoviesForm(Connect db) {
+        this.db = db;
+        movieRepo = new MovieRepository(db);
         initComponents();
+        setLocationRelativeTo(null);
+
+        model = (DefaultTableModel) tblMovies.getModel();
+        model.setColumnIdentifiers(new String[]{"ID", "Заглавие", "Жанр", "Минути", "Възраст", "Премиера"});
+        tblMovies.setDefaultEditor(Object.class, null);
+        tblMovies.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+        loadGenres();
+        loadTable();
     }
 
+    private void loadGenres() {
+        try {
+            cmbGenre.removeAllItems();
+            cmbGenre.addItem("Всички");
+            for (String genre : movieRepo.loadGenres()) {
+                cmbGenre.addItem(genre);
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(), "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void loadTable() {
+        String genre = cmbGenre.getSelectedItem().toString();
+        if (genre.equals("Всички")) {
+            genre = "";
+        }
+        try {
+            movies = movieRepo.search(txtSearch.getText().trim(), genre);
+            model.setRowCount(0);
+            for (Movie m : movies) {
+                model.addRow(m.getProperties());
+            }
+            lblCount.setText("Филми: " + movies.size());
+            lblPoster.setIcon(null);
+            txtInfo.setText("");
+            lblStatus.setText("Няма избран филм");
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(), "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -32,7 +85,7 @@ public class AdminMoviesForm extends javax.swing.JFrame {
         jButton2 = new javax.swing.JButton();
         jButton3 = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        tblMovies = new javax.swing.JTable();
         jMenuBar1 = new javax.swing.JMenuBar();
         menuFile = new javax.swing.JMenu();
         itemFile = new javax.swing.JMenuItem();
@@ -61,9 +114,11 @@ public class AdminMoviesForm extends javax.swing.JFrame {
         btnSearch.setBackground(new java.awt.Color(0, 0, 153));
         btnSearch.setForeground(new java.awt.Color(255, 255, 255));
         btnSearch.setText("Търси");
+        btnSearch.addActionListener(this::btnSearchActionPerformed);
         jPanel1.add(btnSearch);
 
         btnRefresh.setText("Презареди");
+        btnRefresh.addActionListener(this::btnRefreshActionPerformed);
         jPanel1.add(btnRefresh);
 
         lblCount.setText("Филми: 0");
@@ -112,7 +167,13 @@ public class AdminMoviesForm extends javax.swing.JFrame {
 
         getContentPane().add(jPanel3, java.awt.BorderLayout.PAGE_END);
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        jScrollPane1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jScrollPane1MouseClicked(evt);
+            }
+        });
+
+        tblMovies.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -123,7 +184,12 @@ public class AdminMoviesForm extends javax.swing.JFrame {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane1.setViewportView(jTable1);
+        tblMovies.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblMoviesMouseClicked(evt);
+            }
+        });
+        jScrollPane1.setViewportView(tblMovies);
 
         getContentPane().add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
@@ -160,9 +226,45 @@ public class AdminMoviesForm extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void jScrollPane1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jScrollPane1MouseClicked
+
+    }//GEN-LAST:event_jScrollPane1MouseClicked
+
+    private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
+        loadTable();
+    }//GEN-LAST:event_btnSearchActionPerformed
+
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        txtSearch.setText("");
+        cmbGenre.setSelectedIndex(0);
+        loadTable();
+    }//GEN-LAST:event_btnRefreshActionPerformed
+
+    private void tblMoviesMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblMoviesMouseClicked
+        int row = tblMovies.getSelectedRow();
+        if (row < 0) {
+            return;
+        }
+        Movie m = movies.get(row);
+        lblPoster.setIcon(Images.poster(m.getPoster(), 200, 298));
+        String description = m.getDescription() == null ? "" : m.getDescription();
+        txtInfo.setText(String.format("%s%n%s · %d мин · %d+%nПремиера: %s%n%n%s",
+                m.getTitle(), m.getGenre(), m.getDurationMin(), m.getAgeRating(),
+                m.getPremiere(), description));
+        lblStatus.setText("Избран: " + m.getTitle() + " (ID " + m.getId() + ")");
+    }//GEN-LAST:event_tblMoviesMouseClicked
 
     public static void main(String args[]) {
-        java.awt.EventQueue.invokeLater(() -> new AdminMoviesForm().setVisible(true));
+        com.formdev.flatlaf.FlatLightLaf.setup();
+        javax.swing.UIManager.put("Button.arc", 12);
+        javax.swing.UIManager.put("Component.arc", 12);
+        javax.swing.UIManager.put("TextComponent.arc", 12);
+        try {
+            Connect db = new Connect();
+            java.awt.EventQueue.invokeLater(() -> new AdminMoviesForm(db).setVisible(true));
+        } catch (java.sql.SQLException ex) {
+            javax.swing.JOptionPane.showMessageDialog(null, "Грешка с базата:\n" + ex.getMessage());
+        }
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -183,7 +285,6 @@ public class AdminMoviesForm extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel4;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JTable jTable1;
     private javax.swing.JLabel lblCount;
     private javax.swing.JLabel lblGenre;
     private javax.swing.JLabel lblPoster;
@@ -193,6 +294,7 @@ public class AdminMoviesForm extends javax.swing.JFrame {
     private javax.swing.JMenu menuHalls;
     private javax.swing.JMenu menuReports;
     private javax.swing.JMenu menuScreenings;
+    private javax.swing.JTable tblMovies;
     private javax.swing.JTextArea txtInfo;
     private javax.swing.JTextField txtSearch;
     // End of variables declaration//GEN-END:variables
