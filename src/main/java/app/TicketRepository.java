@@ -66,4 +66,31 @@ public class TicketRepository {
         }
         return list;
     }
+    public boolean isUpcoming(int ticketId) throws SQLException {
+        String sql = """
+                     SELECT COUNT(*)
+                     FROM tickets t
+                     JOIN screenings s ON t.screening_id = s.id
+                     WHERE t.id = ?
+                       AND s.date || ' ' || s.time > strftime('%Y-%m-%d %H:%M', 'now', 'localtime')
+                     """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, ticketId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) > 0;
+            }
+        }
+    }
+    public void delete(int ticketId, int userId) throws SQLException {
+        String sql = """
+                     DELETE FROM tickets
+                     WHERE id = ? AND user_id = ?
+                     """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, ticketId);
+            stmt.setInt(2, userId);
+            stmt.executeUpdate();
+        }
+    }
 }

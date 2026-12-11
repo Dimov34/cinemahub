@@ -114,6 +114,7 @@ public class TicketsForm extends javax.swing.JFrame {
         btnCancelTicket.setForeground(new java.awt.Color(30, 42, 58));
         btnCancelTicket.setText("Откажи билет");
         btnCancelTicket.setPreferredSize(new java.awt.Dimension(140, 36));
+        btnCancelTicket.addActionListener(this::btnCancelTicketActionPerformed);
         jPanel1.add(btnCancelTicket);
 
         btnSave.setBackground(new java.awt.Color(30, 42, 58));
@@ -128,6 +129,43 @@ public class TicketsForm extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnCancelTicketActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelTicketActionPerformed
+        int row = tblTickets.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Изберете билет от таблицата.",
+                    "Внимание", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Ticket t = tickets.get(row);
+        try {
+            if (!ticketRepo.isUpcoming(t.getId())) {
+                JOptionPane.showMessageDialog(this,
+                        "Този билет не може да бъде отказан, защото прожекцията вече е минала.",
+                        "Внимание", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            int answer = JOptionPane.showConfirmDialog(this,
+                    "Отказвате билета за " + t.getMovieTitle() + "\n"
+                    + t.getDate() + " " + t.getTime() + ", място " + t.getSeatRow() + t.getSeatNo() + "?\n"
+                    + "Ще ви бъдат отнети 10 точки.",
+                    "Отказ на билет", JOptionPane.YES_NO_OPTION);
+            if (answer != JOptionPane.YES_OPTION) {
+                return;
+            }
+
+            ticketRepo.delete(t.getId(), user.getId());
+            userRepo.addPoints(user.getId(), -10);
+            user.setPoints(user.getPoints() - 10);
+            loadTickets();
+            JOptionPane.showMessageDialog(this, "Билетът е отказан.");
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(),
+                    "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnCancelTicketActionPerformed
 
     /**
      * @param args the command line arguments
