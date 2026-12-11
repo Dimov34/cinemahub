@@ -30,7 +30,7 @@ public class TicketRepository {
     public void insert(Ticket t) throws SQLException {
         String sql = """
                      INSERT INTO tickets (user_id, screening_id, seat_row, seat_no, price, bought_at)
-                     VALUES (?, ?, ?, ?, ?, strftime('%Y-%m-%d %H:%M', 'now', 'localtime'))
+                     VALUES (?, ?, ?, ?, ?, datetime('now', 'localtime'))
                      """;
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, t.getUserId());
@@ -72,7 +72,7 @@ public class TicketRepository {
                      FROM tickets t
                      JOIN screenings s ON t.screening_id = s.id
                      WHERE t.id = ?
-                       AND s.date || ' ' || s.time > strftime('%Y-%m-%d %H:%M', 'now', 'localtime')
+                       AND s.date || ' ' || s.time > datetime('now', 'localtime')
                      """;
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, ticketId);
