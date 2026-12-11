@@ -152,7 +152,7 @@ public class HallsForm extends javax.swing.JFrame {
         pnlButtons.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 5));
 
         btnAdd.setBackground(new java.awt.Color(30, 42, 58));
-        btnAdd.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnAdd.setFont(btnAdd.getFont().deriveFont(btnAdd.getFont().getStyle() | java.awt.Font.BOLD));
         btnAdd.setForeground(new java.awt.Color(242, 177, 52));
         btnAdd.setText("Добави");
         btnAdd.setBorderPainted(false);
