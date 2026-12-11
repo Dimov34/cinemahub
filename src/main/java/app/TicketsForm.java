@@ -5,6 +5,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class TicketsForm extends javax.swing.JFrame {
     
@@ -123,6 +126,7 @@ public class TicketsForm extends javax.swing.JFrame {
         btnSave.setText("Запази в CSV");
         btnSave.setBorderPainted(false);
         btnSave.setPreferredSize(new java.awt.Dimension(140, 36));
+        btnSave.addActionListener(this::btnSaveActionPerformed);
         jPanel1.add(btnSave);
 
         getContentPane().add(jPanel1, java.awt.BorderLayout.PAGE_END);
@@ -166,6 +170,30 @@ public class TicketsForm extends javax.swing.JFrame {
                     "Грешка", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnCancelTicketActionPerformed
+
+    private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
+        if (tickets.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Нямате билети за запазване.",
+                    "Внимание", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String text = "\uFEFF" + "ID;Филм;Дата;Час;Зала;Ред;Място;Цена\n";
+        for (Ticket t : tickets) {
+            text += t.getId() + ";" + t.getMovieTitle() + ";" + t.getDate() + ";" + t.getTime() + ";"
+                    + t.getHallName() + ";" + t.getSeatRow() + ";" + t.getSeatNo() + ";"
+                    + String.format("%.2f", t.getPrice()) + "\n";
+        }
+
+        try {
+            Files.writeString(Path.of("moite_bileti.csv"), text);
+            JOptionPane.showMessageDialog(this,
+                    "Билетите са запазени във файла moite_bileti.csv\n(в папката на програмата).");
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка при запис на файла:\n" + ex.getMessage(),
+                    "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnSaveActionPerformed
 
     /**
      * @param args the command line arguments
