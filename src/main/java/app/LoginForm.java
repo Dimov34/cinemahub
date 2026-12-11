@@ -140,8 +140,8 @@ public class LoginForm extends javax.swing.JFrame {
 
             if (user != null) {
                 if (user.isAdmin()) {
-                    JOptionPane.showMessageDialog(this, "Добре дошли, администратор!");
-                    // new AdminMoviesForm(db).setVisible(true);
+                    new AdminMoviesForm(db).setVisible(true);
+                    dispose();
                 } else {
                     JOptionPane.showMessageDialog(this, "Добре дошли, " + user.getFullName() + "!");
                     // new ClientForm(db, user).setVisible(true);

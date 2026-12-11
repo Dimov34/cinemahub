@@ -4,3 +4,4 @@ nb-configuration.xml
 *.class
 .idea/
 .DS_Store
+*.csv
