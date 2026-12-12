@@ -81,11 +81,63 @@ public class ScreeningsForm extends javax.swing.JFrame {
                 model.addRow(s.getProperties());
             }
             lblCount.setText("Прожекции: " + screenings.size());
-            lblStatus.setText("Няма избрана прожекция");
+            clearFields();
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(),
                     "Грешка", JOptionPane.ERROR_MESSAGE);
         }
+    }
+    
+    private int toMinutes(String time) {
+        String[] parts = time.split(":");
+        return Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
+    }
+
+    // 1100 -> "18:20"
+    private String toTime(int minutes) {
+        return String.format("%02d:%02d", (minutes / 60) % 24, minutes % 60);
+    }
+
+    private void clearFields() {
+        txtFormDate.setText("");
+        txtTime.setText("");
+        txtPrice.setText("");
+        if (cmbMovie.getItemCount() > 0) {
+            cmbMovie.setSelectedIndex(0);
+        }
+        if (cmbHall.getItemCount() > 0) {
+            cmbHall.setSelectedIndex(0);
+        }
+        tblScreenings.clearSelection();
+        lblStatus.setText("Няма избрана прожекция");
+    }
+    
+    private void showSelected() {
+        int row = tblScreenings.getSelectedRow();
+        if (row == -1) {
+            return;
+        }
+        Screening s = screenings.get(row);
+        txtFormDate.setText(s.getDate());
+        txtTime.setText(s.getTime());
+        txtPrice.setText(String.valueOf(s.getPrice()));
+        int duration = 0;
+        for (int i = 0; i < cmbMovie.getItemCount(); i++) {
+            Movie m = cmbMovie.getItemAt(i);
+            if (m.getId() == s.getMovieId()) {
+                cmbMovie.setSelectedIndex(i);
+                duration = m.getDurationMin();
+            }
+        }
+        for (int i = 0; i < cmbHall.getItemCount(); i++) {
+            if (cmbHall.getItemAt(i).getId() == s.getHallId()) {
+                cmbHall.setSelectedIndex(i);
+            }
+        }
+        int start = toMinutes(s.getTime());
+        lblStatus.setText("Избрана прожекция: " + s.getId() + " · " + s.getMovieTitle()
+                + " · " + s.getTime() + "–" + toTime(start + duration));
+
     }
 
     /**
@@ -189,6 +241,19 @@ public class ScreeningsForm extends javax.swing.JFrame {
         });
         tblScreenings.setRowHeight(28);
         tblScreenings.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblScreenings.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblScreeningsMouseClicked(evt);
+            }
+            public void mouseReleased(java.awt.event.MouseEvent evt) {
+                tblScreeningsMouseReleased(evt);
+            }
+        });
+        tblScreenings.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                tblScreeningsKeyReleased(evt);
+            }
+        });
         jScrollPane1.setViewportView(tblScreenings);
 
         getContentPane().add(jScrollPane1, java.awt.BorderLayout.CENTER);
@@ -254,6 +319,7 @@ public class ScreeningsForm extends javax.swing.JFrame {
         btnClear.setForeground(new java.awt.Color(30, 42, 58));
         btnClear.setText("Изчисти");
         btnClear.setPreferredSize(new java.awt.Dimension(120, 36));
+        btnClear.addActionListener(this::btnClearActionPerformed);
         pnlButtons.add(btnClear);
 
         pnlBottom.add(pnlButtons, java.awt.BorderLayout.PAGE_START);
@@ -270,6 +336,22 @@ public class ScreeningsForm extends javax.swing.JFrame {
     private void btnShowActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowActionPerformed
         loadTable();
     }//GEN-LAST:event_btnShowActionPerformed
+
+    private void tblScreeningsMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblScreeningsMouseClicked
+        showSelected();
+    }//GEN-LAST:event_tblScreeningsMouseClicked
+
+    private void btnClearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearActionPerformed
+        clearFields();
+    }//GEN-LAST:event_btnClearActionPerformed
+
+    private void tblScreeningsMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblScreeningsMouseReleased
+        showSelected();
+    }//GEN-LAST:event_tblScreeningsMouseReleased
+
+    private void tblScreeningsKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tblScreeningsKeyReleased
+        showSelected();
+    }//GEN-LAST:event_tblScreeningsKeyReleased
 
     public static void main(String[] args) {
         com.formdev.flatlaf.FlatLightLaf.setup();
