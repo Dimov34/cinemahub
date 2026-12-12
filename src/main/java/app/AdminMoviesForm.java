@@ -303,6 +303,7 @@ public class AdminMoviesForm extends javax.swing.JFrame {
         menuFile.setText("Файл");
 
         itemFile.setText("Изход");
+        itemFile.addActionListener(this::itemFileActionPerformed);
         menuFile.add(itemFile);
 
         jMenuBar1.add(menuFile);
@@ -318,6 +319,7 @@ public class AdminMoviesForm extends javax.swing.JFrame {
         menuHalls.setText("Зали");
 
         itemHalls.setText("Управление на залите");
+        itemHalls.addActionListener(this::itemHallsActionPerformed);
         menuHalls.add(itemHalls);
 
         jMenuBar1.add(menuHalls);
@@ -431,6 +433,15 @@ public class AdminMoviesForm extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(), "Грешка", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnDeleteActionPerformed
+
+    private void itemFileActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemFileActionPerformed
+        new LoginForm(db).setVisible(true);
+        dispose();
+    }//GEN-LAST:event_itemFileActionPerformed
+
+    private void itemHallsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemHallsActionPerformed
+        new HallsForm(db).setVisible(true);
+    }//GEN-LAST:event_itemHallsActionPerformed
 
     public static void main(String args[]) {
         com.formdev.flatlaf.FlatLightLaf.setup();
