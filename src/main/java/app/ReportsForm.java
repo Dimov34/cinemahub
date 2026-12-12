@@ -1,6 +1,9 @@
 package app;
 
 import com.formdev.flatlaf.FlatLightLaf;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
@@ -116,6 +119,14 @@ public class ReportsForm extends javax.swing.JFrame {
         lblTotalTickets.setText("Общо билети: " + tickets);
         lblTotalRevenue.setText(String.format("Общо приходи: %.2f €", revenue));
     }
+    
+    private String csvValue(Object value) {
+        String text = String.valueOf(value);
+        if (text.contains(";") || text.contains("\"")) {
+            text = "\"" + text.replace("\"", "\"\"") + "\"";
+        }
+        return text;
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -163,6 +174,7 @@ public class ReportsForm extends javax.swing.JFrame {
 
         cmbReport.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Продажби по филми", "Заетост по зали" }));
         cmbReport.setPreferredSize(new java.awt.Dimension(190, 28));
+        cmbReport.addActionListener(this::cmbReportActionPerformed);
         pnlFilter.add(cmbReport);
 
         lblFrom.setForeground(new java.awt.Color(83, 83, 84));
@@ -191,6 +203,7 @@ public class ReportsForm extends javax.swing.JFrame {
         btnCsv.setForeground(new java.awt.Color(30, 42, 58));
         btnCsv.setText("Запази CSV");
         btnCsv.setPreferredSize(new java.awt.Dimension(130, 36));
+        btnCsv.addActionListener(this::btnCsvActionPerformed);
         pnlFilter.add(btnCsv);
 
         pnlTop.add(pnlFilter, java.awt.BorderLayout.CENTER);
@@ -242,6 +255,44 @@ public class ReportsForm extends javax.swing.JFrame {
     private void btnShowActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowActionPerformed
         loadReport();
     }//GEN-LAST:event_btnShowActionPerformed
+
+    private void btnCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCsvActionPerformed
+        DefaultTableModel model = (DefaultTableModel) tblReport.getModel();
+        if (model.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this, "Няма данни за запис. Покажете справка с поне един ред.",
+                    "Внимание", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String text = "";
+        for (int c = 0; c < model.getColumnCount(); c++) {
+            if (c > 0) {
+                text += ";";
+            }
+            text += csvValue(model.getColumnName(c));
+        }
+        text += "\n";
+        for (int r = 0; r < model.getRowCount(); r++) {
+            for (int c = 0; c < model.getColumnCount(); c++) {
+                if (c > 0) {
+                    text += ";";
+                }
+                text += csvValue(model.getValueAt(r, c));
+            }
+            text += "\n";
+        }
+        try {
+            Path file = Path.of("report.csv");
+            Files.writeString(file, "\uFEFF" + text);
+            JOptionPane.showMessageDialog(this, "Справката е записана в report.csv\n" + file.toAbsolutePath());
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка при запис на файла:\n" + ex.getMessage(),
+                    "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnCsvActionPerformed
+
+    private void cmbReportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbReportActionPerformed
+        loadReport();
+    }//GEN-LAST:event_cmbReportActionPerformed
 
     /**
      * @param args the command line arguments
