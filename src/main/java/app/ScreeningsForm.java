@@ -9,7 +9,7 @@ public class ScreeningsForm extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ScreeningsForm.class.getName());
 
-        private final ScreeningRepository screeningRepo;
+    private final ScreeningRepository screeningRepo;
     private final MovieRepository movieRepo;
     private final HallRepository hallRepo;
     private ArrayList<Hall> halls = new ArrayList<>();
@@ -55,7 +55,7 @@ public class ScreeningsForm extends javax.swing.JFrame {
             int year = Integer.parseInt(parts[0]);
             int month = Integer.parseInt(parts[1]);
             int day = Integer.parseInt(parts[2]);
-            return year >= 2000 && month >= 1 && month <= 12 && day >= 1 && day <= 31 && text.equals(String.format("%04d-%02d-%02d", year, month, day)); 
+            return year >= 2000 && month >= 1 && month <= 12 && day >= 1 && day <= 31 && text.equals(String.format("%04d-%02d-%02d", year, month, day));
         } catch (NumberFormatException ex) {
             return false;
         }
@@ -87,7 +87,7 @@ public class ScreeningsForm extends javax.swing.JFrame {
                     "Грешка", JOptionPane.ERROR_MESSAGE);
         }
     }
-    
+
     private int toMinutes(String time) {
         String[] parts = time.split(":");
         return Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
@@ -110,7 +110,7 @@ public class ScreeningsForm extends javax.swing.JFrame {
         tblScreenings.clearSelection();
         lblStatus.setText("Няма избрана прожекция");
     }
-    
+
     private void showSelected() {
         int row = tblScreenings.getSelectedRow();
         if (row == -1) {
@@ -447,7 +447,7 @@ public class ScreeningsForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnAddActionPerformed
 
     private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
-                int row = tblScreenings.getSelectedRow();
+        int row = tblScreenings.getSelectedRow();
         if (row == -1) {
             JOptionPane.showMessageDialog(this, "Изберете прожекция от таблицата.",
                     "Внимание", JOptionPane.WARNING_MESSAGE);
@@ -485,7 +485,7 @@ public class ScreeningsForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnEditActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
-                int row = tblScreenings.getSelectedRow();
+        int row = tblScreenings.getSelectedRow();
         if (row == -1) {
             JOptionPane.showMessageDialog(this, "Изберете прожекция от таблицата.",
                     "Внимание", JOptionPane.WARNING_MESSAGE);

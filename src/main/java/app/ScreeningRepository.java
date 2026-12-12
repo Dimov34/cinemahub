@@ -63,15 +63,14 @@ public class ScreeningRepository {
         }
         return list;
     }
-    
-        public String nextDate() throws SQLException {
+
+    public String nextDate() throws SQLException {
         String sql = """
                      SELECT COALESCE(MIN(date), date('now'))
                      FROM screenings
                      WHERE date >= date('now')
                      """;
-        try (PreparedStatement stmt = conn.prepareStatement(sql);
-                ResultSet rs = stmt.executeQuery()) {
+        try (PreparedStatement stmt = conn.prepareStatement(sql); ResultSet rs = stmt.executeQuery()) {
             rs.next();
             return rs.getString(1);
         }
@@ -122,8 +121,8 @@ public class ScreeningRepository {
             stmt.executeUpdate();
         }
     }
-    
-        public void update(Screening s) throws SQLException {
+
+    public void update(Screening s) throws SQLException {
         String sql = """
                      UPDATE screenings
                      SET movie_id = ?, hall_id = ?, date = ?, time = ?, price = ?
@@ -204,7 +203,7 @@ public class ScreeningRepository {
         }
         return rows;
     }
-    
+
     public ArrayList<Object[]> occupancyByHall(String from, String to) throws SQLException {
         String sql = """
                      SELECT h.name AS name,
@@ -258,7 +257,7 @@ public class ScreeningRepository {
         String[] parts = time.split(":");
         return Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
     }
-        
+
     private Screening readScreening(ResultSet rs) throws SQLException {
         return new Screening(
                 rs.getInt("id"),

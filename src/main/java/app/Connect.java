@@ -4,7 +4,6 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-
 public class Connect implements AutoCloseable {
 
     private static final String DEFAULT_URL = "jdbc:sqlite:cinemahub.db";

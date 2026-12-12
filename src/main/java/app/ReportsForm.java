@@ -28,7 +28,7 @@ public class ReportsForm extends javax.swing.JFrame {
         pack();
         setLocationRelativeTo(null);
     }
-    
+
     private void loadStartData() {
         try {
             String[] range = screeningRepo.dateRange();
@@ -104,7 +104,7 @@ public class ReportsForm extends javax.swing.JFrame {
         lblTotalTickets.setText("Общо билети: " + tickets);
         lblTotalRevenue.setText(String.format("Общо приходи: %.2f €", revenue));
     }
-    
+
     private void loadOccupancy(String from, String to) throws SQLException {
         ArrayList<Object[]> rows = screeningRepo.occupancyByHall(from, to);
         double revenue = screeningRepo.totalRevenue(from, to);
@@ -119,7 +119,7 @@ public class ReportsForm extends javax.swing.JFrame {
         lblTotalTickets.setText("Общо билети: " + tickets);
         lblTotalRevenue.setText(String.format("Общо приходи: %.2f €", revenue));
     }
-    
+
     private String csvValue(Object value) {
         String text = String.valueOf(value);
         if (text.contains(";") || text.contains("\"")) {
@@ -297,7 +297,6 @@ public class ReportsForm extends javax.swing.JFrame {
     /**
      * @param args the command line arguments
      */
-
     public static void main(String[] args) {
         FlatLightLaf.setup();
         javax.swing.UIManager.put("Button.arc", 12);
