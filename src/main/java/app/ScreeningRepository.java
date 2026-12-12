@@ -122,6 +122,49 @@ public class ScreeningRepository {
             stmt.executeUpdate();
         }
     }
+    
+        public void update(Screening s) throws SQLException {
+        String sql = """
+                     UPDATE screenings
+                     SET movie_id = ?, hall_id = ?, date = ?, time = ?, price = ?
+                     WHERE id = ?
+                     """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, s.getMovieId());
+            stmt.setInt(2, s.getHallId());
+            stmt.setString(3, s.getDate());
+            stmt.setString(4, s.getTime());
+            stmt.setDouble(5, s.getPrice());
+            stmt.setInt(6, s.getId());
+            stmt.executeUpdate();
+        }
+    }
+
+    public void delete(int id) throws SQLException {
+        String sql = """
+                     DELETE FROM screenings
+                     WHERE id = ?
+                     """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            stmt.executeUpdate();
+        }
+    }
+
+    public boolean hasTickets(int screeningId) throws SQLException {
+        String sql = """
+                     SELECT COUNT(*)
+                     FROM tickets
+                     WHERE screening_id = ?
+                     """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, screeningId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) > 0;
+            }
+        }
+    }
 
     private int toMinutes(String time) {
         String[] parts = time.split(":");

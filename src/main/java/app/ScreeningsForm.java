@@ -377,11 +377,13 @@ public class ScreeningsForm extends javax.swing.JFrame {
         btnEdit.setForeground(new java.awt.Color(30, 42, 58));
         btnEdit.setText("Промени");
         btnEdit.setPreferredSize(new java.awt.Dimension(120, 36));
+        btnEdit.addActionListener(this::btnEditActionPerformed);
         pnlButtons.add(btnEdit);
 
         btnDelete.setForeground(new java.awt.Color(30, 42, 58));
         btnDelete.setText("Изтрий");
         btnDelete.setPreferredSize(new java.awt.Dimension(120, 36));
+        btnDelete.addActionListener(this::btnDeleteActionPerformed);
         pnlButtons.add(btnDelete);
 
         btnClear.setForeground(new java.awt.Color(30, 42, 58));
@@ -443,6 +445,77 @@ public class ScreeningsForm extends javax.swing.JFrame {
                     "Грешка", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnAddActionPerformed
+
+    private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
+                int row = tblScreenings.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Изберете прожекция от таблицата.",
+                    "Внимание", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        Screening old = screenings.get(row);
+        Screening s = readFields();
+        if (s == null) {
+            return;
+        }
+        s.setId(old.getId());
+        try {
+            if (screeningRepo.hasTickets(old.getId())
+                    && (s.getMovieId() != old.getMovieId() || s.getHallId() != old.getHallId())) {
+                JOptionPane.showMessageDialog(this,
+                        "Има продадени билети - филмът и залата не могат да се сменят.",
+                        "Внимание", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            Screening busy = screeningRepo.findConflict(s.getHallId(), s.getDate(), s.getTime(),
+                    durationOf(s.getMovieId()), old.getId());
+            if (busy != null) {
+                showBusyMessage(busy);
+                return;
+            }
+            screeningRepo.update(s);
+            txtDate.setText(s.getDate());
+            cmbHallFilter.setSelectedIndex(0);
+            loadTable();
+            JOptionPane.showMessageDialog(this, "Прожекцията е променена.");
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(),
+                    "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnEditActionPerformed
+
+    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+                int row = tblScreenings.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Изберете прожекция от таблицата.",
+                    "Внимание", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        Screening s = screenings.get(row);
+        Object[] options = {"Да", "Не"};
+        int answer = JOptionPane.showOptionDialog(this,
+                "Сигурни ли сте, че искате да изтриете прожекцията на „" + s.getMovieTitle()
+                + "“ на " + s.getDate() + " в " + s.getTime() + "?",
+                "Изтриване", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE,
+                null, options, options[1]);
+        if (answer != 0) {
+            return;
+        }
+        try {
+            if (screeningRepo.hasTickets(s.getId())) {
+                JOptionPane.showMessageDialog(this,
+                        "Има продадени билети - прожекцията не може да се изтрие.",
+                        "Внимание", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            screeningRepo.delete(s.getId());
+            loadTable();
+            JOptionPane.showMessageDialog(this, "Прожекцията е изтрита.");
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(),
+                    "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnDeleteActionPerformed
 
     public static void main(String[] args) {
         com.formdev.flatlaf.FlatLightLaf.setup();
