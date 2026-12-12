@@ -18,6 +18,7 @@ public class AdminMoviesForm extends javax.swing.JFrame {
         this.db = db;
         movieRepo = new MovieRepository(db);
         initComponents();
+        setIconImage(Images.appIcon());
         setLocationRelativeTo(null);
         setSize(1000, 650);
 
