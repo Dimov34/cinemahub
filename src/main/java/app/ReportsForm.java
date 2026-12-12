@@ -2,7 +2,9 @@ package app;
 
 import com.formdev.flatlaf.FlatLightLaf;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 public class ReportsForm extends javax.swing.JFrame {
 
@@ -13,8 +15,83 @@ public class ReportsForm extends javax.swing.JFrame {
         screeningRepo = new ScreeningRepository(db);
         initComponents();
         setIconImage(Images.appIcon());
+        loadStartData();
         pack();
         setLocationRelativeTo(null);
+    }
+    
+    private void loadStartData() {
+        try {
+            String[] range = screeningRepo.dateRange();
+            txtFrom.setText(range[0]);
+            txtTo.setText(range[1]);
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(),
+                    "Грешка", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        loadReport();
+    }
+
+    private boolean isValidDate(String text) {
+        String[] parts = text.split("-");
+        if (parts.length != 3 || parts[0].length() != 4
+                || parts[1].length() != 2 || parts[2].length() != 2) {
+            return false;
+        }
+        try {
+            int year = Integer.parseInt(parts[0]);
+            int month = Integer.parseInt(parts[1]);
+            int day = Integer.parseInt(parts[2]);
+            return year >= 2000 && month >= 1 && month <= 12 && day >= 1 && day <= 31
+                    && text.equals(String.format("%04d-%02d-%02d", year, month, day));
+        } catch (NumberFormatException ex) {
+            return false;
+        }
+    }
+
+    private void loadReport() {
+        String from = txtFrom.getText().trim();
+        String to = txtTo.getText().trim();
+        if (!isValidDate(from)) {
+            JOptionPane.showMessageDialog(this, "Въведете начална дата във формат гггг-мм-дд.",
+                    "Грешка", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if (!isValidDate(to)) {
+            JOptionPane.showMessageDialog(this, "Въведете крайна дата във формат гггг-мм-дд.",
+                    "Грешка", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if (from.compareTo(to) > 0) {
+            JOptionPane.showMessageDialog(this, "Началната дата не може да е след крайната.",
+                    "Грешка", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        try {
+            if (cmbReport.getSelectedIndex() == 0) {
+                loadSales(from, to);
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(),
+                    "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void loadSales(String from, String to) throws SQLException {
+        ArrayList<Object[]> rows = screeningRepo.salesByMovie(from, to);
+        DefaultTableModel model = (DefaultTableModel) tblReport.getModel();
+        model.setColumnIdentifiers(new String[]{"Филм", "Прожекции", "Продадени билети", "Приходи €"});
+        model.setRowCount(0);
+        int tickets = 0;
+        double revenue = 0;
+        for (Object[] row : rows) {
+            model.addRow(new Object[]{row[0], row[1], row[2], String.format("%.2f", row[3])});
+            tickets += (Integer) row[2];
+            revenue += (Double) row[3];
+        }
+        lblTotalTickets.setText("Общо билети: " + tickets);
+        lblTotalRevenue.setText(String.format("Общо приходи: %.2f €", revenue));
     }
 
     /**
@@ -85,6 +162,7 @@ public class ReportsForm extends javax.swing.JFrame {
         btnShow.setText("Покажи");
         btnShow.setBorderPainted(false);
         btnShow.setPreferredSize(new java.awt.Dimension(120, 36));
+        btnShow.addActionListener(this::btnShowActionPerformed);
         pnlFilter.add(btnShow);
 
         btnCsv.setForeground(new java.awt.Color(30, 42, 58));
@@ -137,6 +215,10 @@ public class ReportsForm extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnShowActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowActionPerformed
+        loadReport();
+    }//GEN-LAST:event_btnShowActionPerformed
 
     /**
      * @param args the command line arguments

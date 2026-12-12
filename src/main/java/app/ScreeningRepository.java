@@ -166,6 +166,45 @@ public class ScreeningRepository {
         }
     }
 
+    public String[] dateRange() throws SQLException {
+        String sql = """
+                     SELECT COALESCE(MIN(date), date('now')) AS first_date,
+                            COALESCE(MAX(date), date('now')) AS last_date
+                     FROM screenings
+                     """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql); ResultSet rs = stmt.executeQuery()) {
+            rs.next();
+            return new String[]{rs.getString("first_date"), rs.getString("last_date")};
+        }
+    }
+
+    public ArrayList<Object[]> salesByMovie(String from, String to) throws SQLException {
+        String sql = """
+                     SELECT m.title AS title,
+                            COUNT(DISTINCT s.id) AS screenings_count,
+                            COUNT(t.id) AS sold,
+                            IFNULL(SUM(t.price), 0) AS revenue
+                     FROM screenings s
+                     JOIN movies m ON m.id = s.movie_id
+                     LEFT JOIN tickets t ON t.screening_id = s.id
+                     WHERE s.date BETWEEN ? AND ?
+                     GROUP BY m.id
+                     ORDER BY revenue DESC, m.title
+                     """;
+        ArrayList<Object[]> rows = new ArrayList<>();
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, from);
+            stmt.setString(2, to);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    rows.add(new Object[]{rs.getString("title"), rs.getInt("screenings_count"),
+                        rs.getInt("sold"), rs.getDouble("revenue")});
+                }
+            }
+        }
+        return rows;
+    }
+
     private int toMinutes(String time) {
         String[] parts = time.split(":");
         return Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
