@@ -1,17 +1,91 @@
 package app;
 
+import java.sql.SQLException;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 public class ScreeningsForm extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ScreeningsForm.class.getName());
 
-    private final ScreeningRepository screeningRepo;
+        private final ScreeningRepository screeningRepo;
+    private final MovieRepository movieRepo;
+    private final HallRepository hallRepo;
+    private ArrayList<Hall> halls = new ArrayList<>();
+    private ArrayList<Screening> screenings = new ArrayList<>();
 
     public ScreeningsForm(Connect db) {
         screeningRepo = new ScreeningRepository(db);
+        movieRepo = new MovieRepository(db);
+        hallRepo = new HallRepository(db);
         initComponents();
         setIconImage(Images.appIcon());
+        loadStartData();
         pack();
         setLocationRelativeTo(null);
+    }
+
+    private void loadStartData() {
+        try {
+            halls = hallRepo.loadAll();
+            cmbHallFilter.addItem("Всички");
+            for (Hall h : halls) {
+                cmbHallFilter.addItem(h.toString());
+                cmbHall.addItem(h);
+            }
+            for (Movie m : movieRepo.loadAll()) {
+                cmbMovie.addItem(m);
+            }
+            txtDate.setText(screeningRepo.nextDate());
+            loadTable();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(),
+                    "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private boolean isValidDate(String text) {
+        String[] parts = text.split("-");
+        if (parts.length != 3 || parts[0].length() != 4
+                || parts[1].length() != 2 || parts[2].length() != 2) {
+            return false;
+        }
+        try {
+            int year = Integer.parseInt(parts[0]);
+            int month = Integer.parseInt(parts[1]);
+            int day = Integer.parseInt(parts[2]);
+            return year >= 2000 && month >= 1 && month <= 12 && day >= 1 && day <= 31;
+        } catch (NumberFormatException ex) {
+            return false;
+        }
+    }
+
+    private void loadTable() {
+        String date = txtDate.getText().trim();
+        if (!isValidDate(date)) {
+            JOptionPane.showMessageDialog(this, "Въведете дата във формат гггг-мм-дд.",
+                    "Грешка", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        int hallId = 0;
+        int index = cmbHallFilter.getSelectedIndex();
+        if (index > 0) {
+            hallId = halls.get(index - 1).getId();
+        }
+        DefaultTableModel model = (DefaultTableModel) tblScreenings.getModel();
+        model.setRowCount(0);
+        try {
+            screenings = screeningRepo.loadByDate(date, hallId);
+            for (Screening s : screenings) {
+                model.addRow(s.getProperties());
+            }
+            lblCount.setText("Прожекции: " + screenings.size());
+            lblStatus.setText("Няма избрана прожекция");
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(),
+                    "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     /**
@@ -85,11 +159,14 @@ public class ScreeningsForm extends javax.swing.JFrame {
         btnShow.setForeground(new java.awt.Color(30, 42, 58));
         btnShow.setText("Покажи");
         btnShow.setPreferredSize(new java.awt.Dimension(120, 36));
+        btnShow.addActionListener(this::btnShowActionPerformed);
         pnlFilter.add(btnShow);
 
         lblCount.setText("Прожекции: 0");
         pnlFilter.add(lblCount);
+
         pnlTop.add(pnlFilter, java.awt.BorderLayout.CENTER);
+
         getContentPane().add(pnlTop, java.awt.BorderLayout.PAGE_START);
 
         jScrollPane1.setPreferredSize(new java.awt.Dimension(640, 260));
@@ -113,6 +190,7 @@ public class ScreeningsForm extends javax.swing.JFrame {
         tblScreenings.setRowHeight(28);
         tblScreenings.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         jScrollPane1.setViewportView(tblScreenings);
+
         getContentPane().add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
         pnlRight.setLayout(new java.awt.BorderLayout());
@@ -124,33 +202,30 @@ public class ScreeningsForm extends javax.swing.JFrame {
         lblMovie.setForeground(new java.awt.Color(83, 83, 84));
         lblMovie.setText("Филм:");
         pnlFields.add(lblMovie);
-
         pnlFields.add(cmbMovie);
 
         lblHall.setForeground(new java.awt.Color(83, 83, 84));
         lblHall.setText("Зала:");
         pnlFields.add(lblHall);
-
         pnlFields.add(cmbHall);
 
         lblFormDate.setForeground(new java.awt.Color(83, 83, 84));
         lblFormDate.setText("Дата:");
         pnlFields.add(lblFormDate);
-
         pnlFields.add(txtFormDate);
 
         lblTime.setForeground(new java.awt.Color(83, 83, 84));
         lblTime.setText("Час (чч:мм):");
         pnlFields.add(lblTime);
-
         pnlFields.add(txtTime);
 
         lblPrice.setForeground(new java.awt.Color(83, 83, 84));
         lblPrice.setText("Цена (€):");
         pnlFields.add(lblPrice);
-
         pnlFields.add(txtPrice);
+
         pnlRight.add(pnlFields, java.awt.BorderLayout.PAGE_START);
+
         getContentPane().add(pnlRight, java.awt.BorderLayout.LINE_END);
 
         pnlBottom.setLayout(new java.awt.BorderLayout());
@@ -180,17 +255,22 @@ public class ScreeningsForm extends javax.swing.JFrame {
         btnClear.setText("Изчисти");
         btnClear.setPreferredSize(new java.awt.Dimension(120, 36));
         pnlButtons.add(btnClear);
+
         pnlBottom.add(pnlButtons, java.awt.BorderLayout.PAGE_START);
 
         lblStatus.setText("Няма избрана прожекция");
         lblStatus.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 20, 8, 20));
         pnlBottom.add(lblStatus, java.awt.BorderLayout.PAGE_END);
+
         getContentPane().add(pnlBottom, java.awt.BorderLayout.PAGE_END);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    // Временен main: за стартиране на формата отделно (Shift+F6). При сглобяване се изтрива.
+    private void btnShowActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowActionPerformed
+        loadTable();
+    }//GEN-LAST:event_btnShowActionPerformed
+
     public static void main(String[] args) {
         com.formdev.flatlaf.FlatLightLaf.setup();
         javax.swing.UIManager.put("Button.arc", 12);

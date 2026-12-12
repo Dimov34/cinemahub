@@ -63,6 +63,19 @@ public class ScreeningRepository {
         }
         return list;
     }
+    
+        public String nextDate() throws SQLException {
+        String sql = """
+                     SELECT COALESCE(MIN(date), date('now'))
+                     FROM screenings
+                     WHERE date >= date('now')
+                     """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql);
+                ResultSet rs = stmt.executeQuery()) {
+            rs.next();
+            return rs.getString(1);
+        }
+    }
 
     private Screening readScreening(ResultSet rs) throws SQLException {
         return new Screening(
