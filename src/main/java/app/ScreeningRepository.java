@@ -1,5 +1,6 @@
 package app;
 
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -7,58 +8,58 @@ import java.util.ArrayList;
 
 public class ScreeningRepository {
 
-    private final Connect db;
+    private final Connection conn;
 
     public ScreeningRepository(Connect db) {
-        this.db = db;
+        conn = db.getConnection();
     }
 
-    public ArrayList<Screening> loadByDate(String date, int hallId) {
+    public ArrayList<Screening> loadByDate(String date, int hallId) throws SQLException {
+        String sql = """
+                     SELECT s.id, s.movie_id, s.hall_id, s.date, s.time, s.price,
+                            m.title AS movie_title, h.name AS hall_name, COUNT(t.id) AS sold
+                     FROM screenings s
+                     JOIN movies m ON m.id = s.movie_id
+                     JOIN halls h ON h.id = s.hall_id
+                     LEFT JOIN tickets t ON t.screening_id = s.id
+                     WHERE s.date = ? AND (? = 0 OR s.hall_id = ?)
+                     GROUP BY s.id
+                     ORDER BY s.time
+                     """;
         ArrayList<Screening> list = new ArrayList<>();
-        String sql = "SELECT s.id, s.movie_id, s.hall_id, s.date, s.time, s.price, "
-                + "m.title AS movie_title, h.name AS hall_name, COUNT(t.id) AS sold "
-                + "FROM screenings s "
-                + "JOIN movies m ON m.id = s.movie_id "
-                + "JOIN halls h ON h.id = s.hall_id "
-                + "LEFT JOIN tickets t ON t.screening_id = s.id "
-                + "WHERE s.date = ? AND (? = 0 OR s.hall_id = ?) "
-                + "GROUP BY s.id "
-                + "ORDER BY s.time";
-        try (PreparedStatement ps = db.getConnection().prepareStatement(sql)) {
-            ps.setString(1, date);
-            ps.setInt(2, hallId);
-            ps.setInt(3, hallId);
-            try (ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, date);
+            stmt.setInt(2, hallId);
+            stmt.setInt(3, hallId);
+            try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     list.add(readScreening(rs));
                 }
             }
-        } catch (SQLException ex) {
-            System.err.println("Грешка при зареждане на прожекциите: " + ex.getMessage());
         }
         return list;
     }
-    
-    public ArrayList<Screening> loadByMovie(int movieId) {
+
+    public ArrayList<Screening> loadByMovie(int movieId) throws SQLException {
+        String sql = """
+                     SELECT s.id, s.movie_id, s.hall_id, s.date, s.time, s.price,
+                            m.title AS movie_title, h.name AS hall_name, COUNT(t.id) AS sold
+                     FROM screenings s
+                     JOIN movies m ON m.id = s.movie_id
+                     JOIN halls h ON h.id = s.hall_id
+                     LEFT JOIN tickets t ON t.screening_id = s.id
+                     WHERE s.movie_id = ? AND s.date >= date('now')
+                     GROUP BY s.id
+                     ORDER BY s.date, s.time
+                     """;
         ArrayList<Screening> list = new ArrayList<>();
-        String sql = "SELECT s.id, s.movie_id, s.hall_id, s.date, s.time, s.price, "
-                + "m.title AS movie_title, h.name AS hall_name, COUNT(t.id) AS sold "
-                + "FROM screenings s "
-                + "JOIN movies m ON m.id = s.movie_id "
-                + "JOIN halls h ON h.id = s.hall_id "
-                + "LEFT JOIN tickets t ON t.screening_id = s.id "
-                + "WHERE s.movie_id = ? AND s.date >= date('now') "
-                + "GROUP BY s.id "
-                + "ORDER BY s.date, s.time";
-        try (PreparedStatement ps = db.getConnection().prepareStatement(sql)) {
-            ps.setInt(1, movieId);
-            try (ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, movieId);
+            try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     list.add(readScreening(rs));
                 }
             }
-        } catch (SQLException ex) {
-            System.err.println("Грешка при зареждане на прожекциите на филма: " + ex.getMessage());
         }
         return list;
     }
