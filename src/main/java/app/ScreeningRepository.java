@@ -77,6 +77,57 @@ public class ScreeningRepository {
         }
     }
 
+    public Screening findConflict(int hallId, String date, String time, int durationMin, int excludeId) throws SQLException {
+        String sql = """
+                     SELECT s.id, s.movie_id, s.hall_id, s.date, s.time, s.price,
+                            m.title AS movie_title, h.name AS hall_name, m.duration_min
+                     FROM screenings s
+                     JOIN movies m ON m.id = s.movie_id
+                     JOIN halls h ON h.id = s.hall_id
+                     WHERE s.hall_id = ? AND s.date = ? AND s.id <> ?
+                     ORDER BY s.time
+                     """;
+        int newStart = toMinutes(time);
+        int newEnd = newStart + durationMin;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, hallId);
+            stmt.setString(2, date);
+            stmt.setInt(3, excludeId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    int oldStart = toMinutes(rs.getString("time"));
+                    int oldEnd = oldStart + rs.getInt("duration_min");
+                    if (newStart < oldEnd && oldStart < newEnd) {
+                        return new Screening(rs.getInt("id"), rs.getInt("movie_id"), rs.getInt("hall_id"),
+                                rs.getString("date"), rs.getString("time"), rs.getDouble("price"),
+                                rs.getString("movie_title"), rs.getString("hall_name"), 0);
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    public void insert(Screening s) throws SQLException {
+        String sql = """
+                     INSERT INTO screenings (movie_id, hall_id, date, time, price)
+                     VALUES (?, ?, ?, ?, ?)
+                     """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, s.getMovieId());
+            stmt.setInt(2, s.getHallId());
+            stmt.setString(3, s.getDate());
+            stmt.setString(4, s.getTime());
+            stmt.setDouble(5, s.getPrice());
+            stmt.executeUpdate();
+        }
+    }
+
+    private int toMinutes(String time) {
+        String[] parts = time.split(":");
+        return Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
+    }
+        
     private Screening readScreening(ResultSet rs) throws SQLException {
         return new Screening(
                 rs.getInt("id"),
