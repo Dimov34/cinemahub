@@ -80,4 +80,42 @@ public class MovieRepository {
             stmt.executeUpdate();
         }
     }
+
+    public void update(int id, Movie m) throws SQLException {
+        String sql = """
+                     UPDATE movies
+                     SET title = ?, genre = ?, duration_min = ?, age_rating = ?,
+                         premiere = ?, description = ?, poster = ?
+                     WHERE id = ?
+                     """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, m.getTitle());
+            stmt.setString(2, m.getGenre());
+            stmt.setInt(3, m.getDurationMin());
+            stmt.setInt(4, m.getAgeRating());
+            stmt.setString(5, m.getPremiere());
+            stmt.setString(6, m.getDescription());
+            stmt.setString(7, m.getPoster());
+            stmt.setInt(8, id);
+            stmt.executeUpdate();
+        }
+    }
+
+    public boolean hasScreenings(int movieId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM screenings WHERE movie_id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, movieId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        }
+    }
+
+    public void delete(int id) throws SQLException {
+        String sql = "DELETE FROM movies WHERE id = ?";
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            stmt.executeUpdate();
+        }
+    }
 }

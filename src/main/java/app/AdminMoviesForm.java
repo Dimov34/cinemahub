@@ -185,9 +185,9 @@ public class AdminMoviesForm extends javax.swing.JFrame {
         jPanel3 = new javax.swing.JPanel();
         lblStatus = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
+        btnAdd = new javax.swing.JButton();
+        btnEdit = new javax.swing.JButton();
+        btnDelete = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblMovies = new javax.swing.JTable();
         jMenuBar1 = new javax.swing.JMenuBar();
@@ -258,15 +258,17 @@ public class AdminMoviesForm extends javax.swing.JFrame {
 
         jPanel4.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
 
-        jButton1.setText("Добави...");
-        jButton1.addActionListener(this::jButton1ActionPerformed);
-        jPanel4.add(jButton1);
+        btnAdd.setText("Добави...");
+        btnAdd.addActionListener(this::btnAddActionPerformed);
+        jPanel4.add(btnAdd);
 
-        jButton2.setText("Промени...");
-        jPanel4.add(jButton2);
+        btnEdit.setText("Промени...");
+        btnEdit.addActionListener(this::btnEditActionPerformed);
+        jPanel4.add(btnEdit);
 
-        jButton3.setText("Изтрий");
-        jPanel4.add(jButton3);
+        btnDelete.setText("Изтрий");
+        btnDelete.addActionListener(this::btnDeleteActionPerformed);
+        jPanel4.add(btnDelete);
 
         jPanel3.add(jPanel4, java.awt.BorderLayout.CENTER);
 
@@ -361,7 +363,7 @@ public class AdminMoviesForm extends javax.swing.JFrame {
         lblStatus.setText("Избран: " + m.getTitle() + " (ID " + m.getId() + ")");
     }//GEN-LAST:event_tblMoviesMouseClicked
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+    private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
         Movie m = askMovie("Добави филм", null);
         if (m == null) {
             return;
@@ -373,7 +375,7 @@ public class AdminMoviesForm extends javax.swing.JFrame {
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(), "Грешка", JOptionPane.ERROR_MESSAGE);
         }
-    }//GEN-LAST:event_jButton1ActionPerformed
+    }//GEN-LAST:event_btnAddActionPerformed
 
     private void itemScreeningsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemScreeningsActionPerformed
         new ScreeningsForm(db).setVisible(true);
@@ -382,6 +384,53 @@ public class AdminMoviesForm extends javax.swing.JFrame {
     private void itemReportsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemReportsActionPerformed
         new ReportsForm(db).setVisible(true);
     }//GEN-LAST:event_itemReportsActionPerformed
+
+    private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
+        int row = tblMovies.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Изберете филм от таблицата.", "Грешка", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        Movie old = movies.get(row);
+        Movie m = askMovie("Промени филм", old);
+        if (m == null) {
+            return;
+        }
+        try {
+            movieRepo.update(old.getId(), m);
+            loadGenres();
+            loadTable();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(), "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnEditActionPerformed
+
+    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        int row = tblMovies.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Изберете филм от таблицата.", "Грешка", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        Movie m = movies.get(row);
+        try {
+            if (movieRepo.hasScreenings(m.getId())) {
+                JOptionPane.showMessageDialog(this, "Филмът има прожекции и не може да бъде изтрит.",
+                        "Грешка", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            int answer = JOptionPane.showConfirmDialog(this,
+                    "Да изтрия ли филма \"" + m.getTitle() + "\"?", "Потвърждение",
+                    JOptionPane.YES_NO_OPTION);
+            if (answer != JOptionPane.YES_OPTION) {
+                return;
+            }
+            movieRepo.delete(m.getId());
+            loadGenres();
+            loadTable();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(), "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnDeleteActionPerformed
 
     public static void main(String args[]) {
         com.formdev.flatlaf.FlatLightLaf.setup();
@@ -397,6 +446,9 @@ public class AdminMoviesForm extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAdd;
+    private javax.swing.JButton btnDelete;
+    private javax.swing.JButton btnEdit;
     private javax.swing.JButton btnRefresh;
     private javax.swing.JButton btnSearch;
     private javax.swing.JComboBox<String> cmbGenre;
@@ -404,9 +456,6 @@ public class AdminMoviesForm extends javax.swing.JFrame {
     private javax.swing.JMenuItem itemHalls;
     private javax.swing.JMenuItem itemReports;
     private javax.swing.JMenuItem itemScreenings;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
     private javax.swing.JMenuBar jMenuBar1;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
