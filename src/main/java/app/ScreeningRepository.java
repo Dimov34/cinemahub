@@ -204,6 +204,55 @@ public class ScreeningRepository {
         }
         return rows;
     }
+    
+    public ArrayList<Object[]> occupancyByHall(String from, String to) throws SQLException {
+        String sql = """
+                     SELECT h.name AS name,
+                            h.rows_count * h.seats_per_row AS seats,
+                            COUNT(DISTINCT s.id) AS screenings_count,
+                            COUNT(t.id) AS sold
+                     FROM halls h
+                     LEFT JOIN screenings s ON s.hall_id = h.id AND s.date BETWEEN ? AND ?
+                     LEFT JOIN tickets t ON t.screening_id = s.id
+                     GROUP BY h.id
+                     ORDER BY h.id
+                     """;
+        ArrayList<Object[]> rows = new ArrayList<>();
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, from);
+            stmt.setString(2, to);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    int seats = rs.getInt("seats");
+                    int screenings = rs.getInt("screenings_count");
+                    int sold = rs.getInt("sold");
+                    double percent = 0;
+                    if (screenings > 0 && seats > 0) {
+                        percent = sold * 100.0 / (screenings * seats);
+                    }
+                    rows.add(new Object[]{rs.getString("name"), seats, screenings, sold, percent});
+                }
+            }
+        }
+        return rows;
+    }
+
+    public double totalRevenue(String from, String to) throws SQLException {
+        String sql = """
+                     SELECT IFNULL(SUM(t.price), 0) AS total
+                     FROM tickets t
+                     JOIN screenings s ON s.id = t.screening_id
+                     WHERE s.date BETWEEN ? AND ?
+                     """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, from);
+            stmt.setString(2, to);
+            try (ResultSet rs = stmt.executeQuery()) {
+                rs.next();
+                return rs.getDouble("total");
+            }
+        }
+    }
 
     private int toMinutes(String time) {
         String[] parts = time.split(":");

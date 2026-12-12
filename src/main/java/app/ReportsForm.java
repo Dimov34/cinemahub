@@ -15,6 +15,12 @@ public class ReportsForm extends javax.swing.JFrame {
         screeningRepo = new ScreeningRepository(db);
         initComponents();
         setIconImage(Images.appIcon());
+        tblReport.setModel(new DefaultTableModel(new String[]{"Филм", "Прожекции", "Продадени билети", "Приходи €"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        });
         loadStartData();
         pack();
         setLocationRelativeTo(null);
@@ -71,6 +77,8 @@ public class ReportsForm extends javax.swing.JFrame {
         try {
             if (cmbReport.getSelectedIndex() == 0) {
                 loadSales(from, to);
+            } else {
+                loadOccupancy(from, to);
             }
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(),
@@ -89,6 +97,21 @@ public class ReportsForm extends javax.swing.JFrame {
             model.addRow(new Object[]{row[0], row[1], row[2], String.format("%.2f", row[3])});
             tickets += (Integer) row[2];
             revenue += (Double) row[3];
+        }
+        lblTotalTickets.setText("Общо билети: " + tickets);
+        lblTotalRevenue.setText(String.format("Общо приходи: %.2f €", revenue));
+    }
+    
+    private void loadOccupancy(String from, String to) throws SQLException {
+        ArrayList<Object[]> rows = screeningRepo.occupancyByHall(from, to);
+        double revenue = screeningRepo.totalRevenue(from, to);
+        DefaultTableModel model = (DefaultTableModel) tblReport.getModel();
+        model.setColumnIdentifiers(new String[]{"Зала", "Места", "Прожекции", "Продадени", "Заетост %"});
+        model.setRowCount(0);
+        int tickets = 0;
+        for (Object[] row : rows) {
+            model.addRow(new Object[]{row[0], row[1], row[2], row[3], String.format("%.1f", row[4])});
+            tickets += (Integer) row[3];
         }
         lblTotalTickets.setText("Общо билети: " + tickets);
         lblTotalRevenue.setText(String.format("Общо приходи: %.2f €", revenue));
