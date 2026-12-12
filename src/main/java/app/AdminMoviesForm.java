@@ -307,6 +307,7 @@ public class AdminMoviesForm extends javax.swing.JFrame {
         menuScreenings.setText("Прожекции");
 
         itemScreenings.setText("Управление на прожекциите");
+        itemScreenings.addActionListener(this::itemScreeningsActionPerformed);
         menuScreenings.add(itemScreenings);
 
         jMenuBar1.add(menuScreenings);
@@ -321,6 +322,7 @@ public class AdminMoviesForm extends javax.swing.JFrame {
         menuReports.setText("Справки");
 
         itemReports.setText("Отвори справките");
+        itemReports.addActionListener(this::itemReportsActionPerformed);
         menuReports.add(itemReports);
 
         jMenuBar1.add(menuReports);
@@ -371,6 +373,14 @@ public class AdminMoviesForm extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(), "Грешка", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void itemScreeningsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemScreeningsActionPerformed
+        new ScreeningsForm(db).setVisible(true);
+    }//GEN-LAST:event_itemScreeningsActionPerformed
+
+    private void itemReportsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemReportsActionPerformed
+        new ReportsForm(db).setVisible(true);
+    }//GEN-LAST:event_itemReportsActionPerformed
 
     public static void main(String args[]) {
         com.formdev.flatlaf.FlatLightLaf.setup();
