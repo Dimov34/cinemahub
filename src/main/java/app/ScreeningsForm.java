@@ -55,7 +55,7 @@ public class ScreeningsForm extends javax.swing.JFrame {
             int year = Integer.parseInt(parts[0]);
             int month = Integer.parseInt(parts[1]);
             int day = Integer.parseInt(parts[2]);
-            return year >= 2000 && month >= 1 && month <= 12 && day >= 1 && day <= 31;
+            return year >= 2000 && month >= 1 && month <= 12 && day >= 1 && day <= 31 && text.equals(String.format("%04d-%02d-%02d", year, month, day)); 
         } catch (NumberFormatException ex) {
             return false;
         }
@@ -93,7 +93,6 @@ public class ScreeningsForm extends javax.swing.JFrame {
         return Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1]);
     }
 
-    // 1100 -> "18:20"
     private String toTime(int minutes) {
         return String.format("%02d:%02d", (minutes / 60) % 24, minutes % 60);
     }
@@ -138,6 +137,74 @@ public class ScreeningsForm extends javax.swing.JFrame {
         lblStatus.setText("Избрана прожекция: " + s.getId() + " · " + s.getMovieTitle()
                 + " · " + s.getTime() + "–" + toTime(start + duration));
 
+    }
+
+    private boolean isValidTime(String text) {
+        String[] parts = text.split(":");
+        if (parts.length != 2 || parts[0].length() != 2 || parts[1].length() != 2) {
+            return false;
+        }
+        try {
+            int hour = Integer.parseInt(parts[0]);
+            int minute = Integer.parseInt(parts[1]);
+            return hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59
+                    && text.equals(String.format("%02d:%02d", hour, minute));
+        } catch (NumberFormatException ex) {
+            return false;
+        }
+    }
+
+    private int durationOf(int movieId) {
+        for (int i = 0; i < cmbMovie.getItemCount(); i++) {
+            Movie m = cmbMovie.getItemAt(i);
+            if (m.getId() == movieId) {
+                return m.getDurationMin();
+            }
+        }
+        return 0;
+    }
+
+    private Screening readFields() {
+        Movie movie = (Movie) cmbMovie.getSelectedItem();
+        Hall hall = (Hall) cmbHall.getSelectedItem();
+        if (movie == null || hall == null) {
+            JOptionPane.showMessageDialog(this, "Няма избран филм или зала.",
+                    "Грешка", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+        String date = txtFormDate.getText().trim();
+        if (!isValidDate(date)) {
+            JOptionPane.showMessageDialog(this, "Въведете дата във формат гггг-мм-дд.",
+                    "Грешка", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+        String time = txtTime.getText().trim();
+        if (!isValidTime(time)) {
+            JOptionPane.showMessageDialog(this, "Въведете час във формат чч:мм.",
+                    "Грешка", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+        double price;
+        try {
+            price = Double.parseDouble(txtPrice.getText().trim().replace(',', '.'));
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Цената трябва да е число, например 9.90.",
+                    "Грешка", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+        if (Double.isNaN(price) || price <= 0 || price > 1000) {
+            JOptionPane.showMessageDialog(this, "Цената трябва да е над 0 и до 1000.",
+                    "Грешка", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+        return new Screening(movie.getId(), hall.getId(), date, time, price);
+    }
+
+    private void showBusyMessage(Screening busy) {
+        String end = toTime(toMinutes(busy.getTime()) + durationOf(busy.getMovieId()));
+        JOptionPane.showMessageDialog(this, busy.getHallName() + " е заета от " + busy.getTime()
+                + " до " + end + " („" + busy.getMovieTitle() + "“).\nИзберете друг час или зала.",
+                "Залата е заета", JOptionPane.WARNING_MESSAGE);
     }
 
     /**
@@ -304,6 +371,7 @@ public class ScreeningsForm extends javax.swing.JFrame {
         btnAdd.setText("Добави");
         btnAdd.setBorderPainted(false);
         btnAdd.setPreferredSize(new java.awt.Dimension(120, 36));
+        btnAdd.addActionListener(this::btnAddActionPerformed);
         pnlButtons.add(btnAdd);
 
         btnEdit.setForeground(new java.awt.Color(30, 42, 58));
@@ -352,6 +420,29 @@ public class ScreeningsForm extends javax.swing.JFrame {
     private void tblScreeningsKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tblScreeningsKeyReleased
         showSelected();
     }//GEN-LAST:event_tblScreeningsKeyReleased
+
+    private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
+        Screening s = readFields();
+        if (s == null) {
+            return;
+        }
+        try {
+            Screening busy = screeningRepo.findConflict(s.getHallId(), s.getDate(), s.getTime(),
+                    durationOf(s.getMovieId()), 0);
+            if (busy != null) {
+                showBusyMessage(busy);
+                return;
+            }
+            screeningRepo.insert(s);
+            txtDate.setText(s.getDate());
+            cmbHallFilter.setSelectedIndex(0);
+            loadTable();
+            JOptionPane.showMessageDialog(this, "Прожекцията е добавена.");
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(),
+                    "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnAddActionPerformed
 
     public static void main(String[] args) {
         com.formdev.flatlaf.FlatLightLaf.setup();
