@@ -144,9 +144,9 @@ public class LoginForm extends javax.swing.JFrame {
                     dispose();
                 } else {
                     JOptionPane.showMessageDialog(this, "Добре дошли, " + user.getFullName() + "!");
-                    // new ClientForm(db, user).setVisible(true);
+                    new ClientForm(db, user).setVisible(true);
                 }
-                //  dispose();
+                dispose();
             } else {
                 pwdPass.setText("");
                 attempts++;
@@ -172,8 +172,8 @@ public class LoginForm extends javax.swing.JFrame {
 
     private void btnGuestActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuestActionPerformed
         JOptionPane.showMessageDialog(this, "Добре дошли, гост!");
-// new ClientForm(db, null).setVisible(true);
-// dispose();
+        new ClientForm(db, null).setVisible(true);
+        dispose();
     }//GEN-LAST:event_btnGuestActionPerformed
 
     public static void main(String[] args) {

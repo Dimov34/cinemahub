@@ -118,4 +118,38 @@ public class MovieRepository {
             stmt.executeUpdate();
         }
     }
+
+    public ArrayList<Movie> loadNow(String genre) throws SQLException {
+        String sql = """
+                     SELECT id, title, genre, duration_min, age_rating, premiere, description, poster
+                     FROM movies
+                     WHERE premiere <= date('now') AND (? = '' OR genre = ?)
+                     ORDER BY title
+                     """;
+        return loadByGenre(sql, genre);
+    }
+
+    public ArrayList<Movie> loadSoon(String genre) throws SQLException {
+        String sql = """
+                     SELECT id, title, genre, duration_min, age_rating, premiere, description, poster
+                     FROM movies
+                     WHERE premiere > date('now') AND (? = '' OR genre = ?)
+                     ORDER BY title
+                     """;
+        return loadByGenre(sql, genre);
+    }
+
+    private ArrayList<Movie> loadByGenre(String sql, String genre) throws SQLException {
+        ArrayList<Movie> list = new ArrayList<>();
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, genre);
+            stmt.setString(2, genre);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    list.add(readMovie(rs));
+                }
+            }
+        }
+        return list;
+    }
 }
