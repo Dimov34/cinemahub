@@ -216,18 +216,6 @@ public class ScreeningsForm extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        pnlTop = new javax.swing.JPanel();
-        lblTitle = new javax.swing.JLabel();
-        pnlFilter = new javax.swing.JPanel();
-        lblDate = new javax.swing.JLabel();
-        txtDate = new javax.swing.JTextField();
-        lblHallFilter = new javax.swing.JLabel();
-        cmbHallFilter = new javax.swing.JComboBox<>();
-        btnShow = new javax.swing.JButton();
-        lblCount = new javax.swing.JLabel();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        tblScreenings = new javax.swing.JTable();
-        pnlRight = new javax.swing.JPanel();
         pnlFields = new javax.swing.JPanel();
         lblMovie = new javax.swing.JLabel();
         cmbMovie = new javax.swing.JComboBox<>();
@@ -239,13 +227,52 @@ public class ScreeningsForm extends javax.swing.JFrame {
         txtTime = new javax.swing.JTextField();
         lblPrice = new javax.swing.JLabel();
         txtPrice = new javax.swing.JTextField();
+        pnlTop = new javax.swing.JPanel();
+        lblTitle = new javax.swing.JLabel();
+        pnlFilter = new javax.swing.JPanel();
+        lblDate = new javax.swing.JLabel();
+        txtDate = new javax.swing.JTextField();
+        lblHallFilter = new javax.swing.JLabel();
+        cmbHallFilter = new javax.swing.JComboBox<>();
+        btnShow = new javax.swing.JButton();
+        lblCount = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblScreenings = new javax.swing.JTable();
         pnlBottom = new javax.swing.JPanel();
         pnlButtons = new javax.swing.JPanel();
         btnAdd = new javax.swing.JButton();
         btnEdit = new javax.swing.JButton();
         btnDelete = new javax.swing.JButton();
-        btnClear = new javax.swing.JButton();
         lblStatus = new javax.swing.JLabel();
+
+        pnlFields.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 16, 8, 20));
+        pnlFields.setPreferredSize(new java.awt.Dimension(320, 220));
+        pnlFields.setLayout(new java.awt.GridLayout(5, 2, 8, 12));
+
+        lblMovie.setForeground(new java.awt.Color(83, 83, 84));
+        lblMovie.setText("Филм:");
+        pnlFields.add(lblMovie);
+        pnlFields.add(cmbMovie);
+
+        lblHall.setForeground(new java.awt.Color(83, 83, 84));
+        lblHall.setText("Зала:");
+        pnlFields.add(lblHall);
+        pnlFields.add(cmbHall);
+
+        lblFormDate.setForeground(new java.awt.Color(83, 83, 84));
+        lblFormDate.setText("Дата:");
+        pnlFields.add(lblFormDate);
+        pnlFields.add(txtFormDate);
+
+        lblTime.setForeground(new java.awt.Color(83, 83, 84));
+        lblTime.setText("Час (чч:мм):");
+        pnlFields.add(lblTime);
+        pnlFields.add(txtTime);
+
+        lblPrice.setForeground(new java.awt.Color(83, 83, 84));
+        lblPrice.setText("Цена (€):");
+        pnlFields.add(lblPrice);
+        pnlFields.add(txtPrice);
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Прожекции - CinemaHub");
@@ -275,7 +302,8 @@ public class ScreeningsForm extends javax.swing.JFrame {
         cmbHallFilter.setPreferredSize(new java.awt.Dimension(160, 28));
         pnlFilter.add(cmbHallFilter);
 
-        btnShow.setForeground(new java.awt.Color(30, 42, 58));
+        btnShow.setBackground(new java.awt.Color(0, 0, 153));
+        btnShow.setForeground(new java.awt.Color(255, 255, 255));
         btnShow.setText("Покажи");
         btnShow.setPreferredSize(new java.awt.Dimension(120, 36));
         btnShow.addActionListener(this::btnShowActionPerformed);
@@ -325,41 +353,6 @@ public class ScreeningsForm extends javax.swing.JFrame {
 
         getContentPane().add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
-        pnlRight.setLayout(new java.awt.BorderLayout());
-
-        pnlFields.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 16, 8, 20));
-        pnlFields.setPreferredSize(new java.awt.Dimension(320, 220));
-        pnlFields.setLayout(new java.awt.GridLayout(5, 2, 8, 12));
-
-        lblMovie.setForeground(new java.awt.Color(83, 83, 84));
-        lblMovie.setText("Филм:");
-        pnlFields.add(lblMovie);
-        pnlFields.add(cmbMovie);
-
-        lblHall.setForeground(new java.awt.Color(83, 83, 84));
-        lblHall.setText("Зала:");
-        pnlFields.add(lblHall);
-        pnlFields.add(cmbHall);
-
-        lblFormDate.setForeground(new java.awt.Color(83, 83, 84));
-        lblFormDate.setText("Дата:");
-        pnlFields.add(lblFormDate);
-        pnlFields.add(txtFormDate);
-
-        lblTime.setForeground(new java.awt.Color(83, 83, 84));
-        lblTime.setText("Час (чч:мм):");
-        pnlFields.add(lblTime);
-        pnlFields.add(txtTime);
-
-        lblPrice.setForeground(new java.awt.Color(83, 83, 84));
-        lblPrice.setText("Цена (€):");
-        pnlFields.add(lblPrice);
-        pnlFields.add(txtPrice);
-
-        pnlRight.add(pnlFields, java.awt.BorderLayout.PAGE_START);
-
-        getContentPane().add(pnlRight, java.awt.BorderLayout.LINE_END);
-
         pnlBottom.setLayout(new java.awt.BorderLayout());
 
         pnlButtons.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 20, 0, 20));
@@ -386,12 +379,6 @@ public class ScreeningsForm extends javax.swing.JFrame {
         btnDelete.addActionListener(this::btnDeleteActionPerformed);
         pnlButtons.add(btnDelete);
 
-        btnClear.setForeground(new java.awt.Color(30, 42, 58));
-        btnClear.setText("Изчисти");
-        btnClear.setPreferredSize(new java.awt.Dimension(120, 36));
-        btnClear.addActionListener(this::btnClearActionPerformed);
-        pnlButtons.add(btnClear);
-
         pnlBottom.add(pnlButtons, java.awt.BorderLayout.PAGE_START);
 
         lblStatus.setText("Няма избрана прожекция");
@@ -411,10 +398,6 @@ public class ScreeningsForm extends javax.swing.JFrame {
         showSelected();
     }//GEN-LAST:event_tblScreeningsMouseClicked
 
-    private void btnClearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearActionPerformed
-        clearFields();
-    }//GEN-LAST:event_btnClearActionPerformed
-
     private void tblScreeningsMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblScreeningsMouseReleased
         showSelected();
     }//GEN-LAST:event_tblScreeningsMouseReleased
@@ -424,25 +407,35 @@ public class ScreeningsForm extends javax.swing.JFrame {
     }//GEN-LAST:event_tblScreeningsKeyReleased
 
     private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
-        Screening s = readFields();
-        if (s == null) {
-            return;
-        }
-        try {
-            Screening busy = screeningRepo.findConflict(s.getHallId(), s.getDate(), s.getTime(),
-                    durationOf(s.getMovieId()), 0);
-            if (busy != null) {
-                showBusyMessage(busy);
+        clearFields();
+        while (true) {
+            int answer = JOptionPane.showConfirmDialog(this, pnlFields, "Нова прожекция",
+                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+            if (answer != JOptionPane.OK_OPTION) {
                 return;
             }
-            screeningRepo.insert(s);
-            txtDate.setText(s.getDate());
-            cmbHallFilter.setSelectedIndex(0);
-            loadTable();
-            JOptionPane.showMessageDialog(this, "Прожекцията е добавена.");
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(),
-                    "Грешка", JOptionPane.ERROR_MESSAGE);
+            Screening s = readFields();
+            if (s == null) {
+                continue;
+            }
+            try {
+                Screening busy = screeningRepo.findConflict(s.getHallId(), s.getDate(), s.getTime(),
+                        durationOf(s.getMovieId()), 0);
+                if (busy != null) {
+                    showBusyMessage(busy);
+                    continue;
+                }
+                screeningRepo.insert(s);
+                txtDate.setText(s.getDate());
+                cmbHallFilter.setSelectedIndex(0);
+                loadTable();
+                JOptionPane.showMessageDialog(this, "Прожекцията е добавена.");
+                return;
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(),
+                        "Грешка", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
         }
     }//GEN-LAST:event_btnAddActionPerformed
 
@@ -454,33 +447,43 @@ public class ScreeningsForm extends javax.swing.JFrame {
             return;
         }
         Screening old = screenings.get(row);
-        Screening s = readFields();
-        if (s == null) {
-            return;
-        }
-        s.setId(old.getId());
-        try {
-            if (screeningRepo.hasTickets(old.getId())
-                    && (s.getMovieId() != old.getMovieId() || s.getHallId() != old.getHallId())) {
-                JOptionPane.showMessageDialog(this,
-                        "Има продадени билети - филмът и залата не могат да се сменят.",
-                        "Внимание", JOptionPane.WARNING_MESSAGE);
+        showSelected();
+        while (true) {
+            int answer = JOptionPane.showConfirmDialog(this, pnlFields, "Промени прожекция",
+                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+            if (answer != JOptionPane.OK_OPTION) {
                 return;
             }
-            Screening busy = screeningRepo.findConflict(s.getHallId(), s.getDate(), s.getTime(),
-                    durationOf(s.getMovieId()), old.getId());
-            if (busy != null) {
-                showBusyMessage(busy);
+            Screening s = readFields();
+            if (s == null) {
+                continue;
+            }
+            s.setId(old.getId());
+            try {
+                if (screeningRepo.hasTickets(old.getId())
+                        && (s.getMovieId() != old.getMovieId() || s.getHallId() != old.getHallId())) {
+                    JOptionPane.showMessageDialog(this,
+                            "Има продадени билети - филмът и залата не могат да се сменят.",
+                            "Внимание", JOptionPane.WARNING_MESSAGE);
+                    continue;
+                }
+                Screening busy = screeningRepo.findConflict(s.getHallId(), s.getDate(), s.getTime(),
+                        durationOf(s.getMovieId()), old.getId());
+                if (busy != null) {
+                    showBusyMessage(busy);
+                    continue;
+                }
+                screeningRepo.update(s);
+                txtDate.setText(s.getDate());
+                cmbHallFilter.setSelectedIndex(0);
+                loadTable();
+                JOptionPane.showMessageDialog(this, "Прожекцията е променена.");
+                return;
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(),
+                        "Грешка", JOptionPane.ERROR_MESSAGE);
                 return;
             }
-            screeningRepo.update(s);
-            txtDate.setText(s.getDate());
-            cmbHallFilter.setSelectedIndex(0);
-            loadTable();
-            JOptionPane.showMessageDialog(this, "Прожекцията е променена.");
-        } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(),
-                    "Грешка", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnEditActionPerformed
 
@@ -533,7 +536,6 @@ public class ScreeningsForm extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAdd;
-    private javax.swing.JButton btnClear;
     private javax.swing.JButton btnDelete;
     private javax.swing.JButton btnEdit;
     private javax.swing.JButton btnShow;
@@ -555,7 +557,6 @@ public class ScreeningsForm extends javax.swing.JFrame {
     private javax.swing.JPanel pnlButtons;
     private javax.swing.JPanel pnlFields;
     private javax.swing.JPanel pnlFilter;
-    private javax.swing.JPanel pnlRight;
     private javax.swing.JPanel pnlTop;
     private javax.swing.JTable tblScreenings;
     private javax.swing.JTextField txtDate;
