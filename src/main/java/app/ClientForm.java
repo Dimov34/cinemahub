@@ -358,6 +358,7 @@ public class ClientForm extends javax.swing.JFrame {
     }//GEN-LAST:event_itemLoginActionPerformed
 
     private void itemRegisterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemRegisterActionPerformed
+        new LoginForm(db).setVisible(true);
         new RegisterForm(db).setVisible(true);
         dispose();
     }//GEN-LAST:event_itemRegisterActionPerformed
