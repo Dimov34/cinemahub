@@ -3,6 +3,7 @@ package app;
 import java.sql.*;
 import java.util.ArrayList;
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 
 public class ClientForm extends javax.swing.JFrame {
 
@@ -12,6 +13,8 @@ public class ClientForm extends javax.swing.JFrame {
     private final User user;
     private final MovieRepository movieRepo;
     private final DefaultListModel<Movie> listModel;
+    private final DefaultTableModel screeningsModel;
+    private ArrayList<Screening> screenings = new ArrayList<>();
 
     public ClientForm(Connect db, User user) {
         this.db = db;
@@ -19,6 +22,10 @@ public class ClientForm extends javax.swing.JFrame {
         movieRepo = new MovieRepository(db);
         listModel = new DefaultListModel<>();
         initComponents();
+        screeningsModel = (DefaultTableModel) tblScreenings.getModel();
+        screeningsModel.setColumnIdentifiers(new String[]{"Дата", "Час", "Зала", "Цена"});
+        tblScreenings.setDefaultEditor(Object.class, null);
+        tblScreenings.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         setIconImage(Images.appIcon());
         lblLogo.setIcon(Images.load("logo.png", 30, 30));
         lstMovies.setModel(listModel);
@@ -76,6 +83,25 @@ public class ClientForm extends javax.swing.JFrame {
             }
             if (!listModel.isEmpty()) {
                 lstMovies.setSelectedIndex(0);
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(), "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void loadScreenings(Movie m) {
+        screeningsModel.setRowCount(0);
+        screenings = new ArrayList<>();
+        if (m == null) {
+            return;
+        }
+        try {
+            screenings = new ScreeningRepository(db).loadByMovie(m.getId());
+            for (Screening s : screenings) {
+                screeningsModel.addRow(new Object[]{
+                    s.getDate(), s.getTime(), s.getHallName(),
+                    String.format("%.2f €", s.getPrice())
+                });
             }
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(), "Грешка", JOptionPane.ERROR_MESSAGE);
@@ -230,7 +256,12 @@ public class ClientForm extends javax.swing.JFrame {
         lblBuy.setText("+10 точки за всеки билет");
         pnlCenter2.add(lblBuy, java.awt.BorderLayout.LINE_START);
 
+        btnBuy.setBackground(new java.awt.Color(30, 42, 58));
+        btnBuy.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnBuy.setForeground(new java.awt.Color(242, 177, 52));
         btnBuy.setText("Купи билет...");
+        btnBuy.setBorderPainted(false);
+        btnBuy.addActionListener(this::btnBuyActionPerformed);
         pnlCenter2.add(btnBuy, java.awt.BorderLayout.LINE_END);
 
         pnlCenter.add(pnlCenter2, java.awt.BorderLayout.SOUTH);
@@ -243,15 +274,19 @@ public class ClientForm extends javax.swing.JFrame {
         menuMain.setText("Меню");
 
         itemTickets.setText("Моите билети");
+        itemTickets.addActionListener(this::itemTicketsActionPerformed);
         menuMain.add(itemTickets);
 
         itemLogin.setText("Вход");
+        itemLogin.addActionListener(this::itemLoginActionPerformed);
         menuMain.add(itemLogin);
 
         itemRegister.setText("Регистрация");
+        itemRegister.addActionListener(this::itemRegisterActionPerformed);
         menuMain.add(itemRegister);
 
         itemExit.setText("Изход");
+        itemExit.addActionListener(this::itemExitActionPerformed);
         menuMain.add(itemExit);
 
         jMenuBar1.add(menuMain);
@@ -269,6 +304,7 @@ public class ClientForm extends javax.swing.JFrame {
             lblDetails.setText("");
             txtDescription.setText("");
             lblStatus.setText("Няма избран филм");
+            loadScreenings(null);
             return;
         }
         lblPoster.setIcon(Images.poster(m.getPoster(), 150, 224));
@@ -277,6 +313,7 @@ public class ClientForm extends javax.swing.JFrame {
                 m.getGenre(), m.getDurationMin(), m.getAgeRating(), m.getPremiere()));
         txtDescription.setText(m.getDescription() == null ? "" : m.getDescription());
         lblStatus.setText("Избран филм: " + m.getTitle());
+        loadScreenings(m);
     }//GEN-LAST:event_lstMoviesValueChanged
 
     private void cmbShowActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbShowActionPerformed
@@ -287,18 +324,61 @@ public class ClientForm extends javax.swing.JFrame {
         loadMovies();
     }//GEN-LAST:event_cmbGenreActionPerformed
 
+    private void btnBuyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBuyActionPerformed
+        if (user == null) {
+            JOptionPane.showMessageDialog(this, "Влезте в профила си, за да купите билет",
+                    "Грешка", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        if (cmbShow.getSelectedIndex() == 1) {
+            JOptionPane.showMessageDialog(this, "За филми от „Скоро в кино“ не могат да се купуват билети.",
+                    "Грешка", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        int row = tblScreenings.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Изберете прожекция от таблицата.",
+                    "Грешка", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        Screening s = screenings.get(row);
+        boolean bought = BuyTicketDialog.show(this, db, user, s);
+        if (bought) {
+            loadScreenings(lstMovies.getSelectedValue());
+        }
+    }//GEN-LAST:event_btnBuyActionPerformed
+
+    private void itemTicketsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemTicketsActionPerformed
+        new TicketsForm(db, user).setVisible(true);
+    }//GEN-LAST:event_itemTicketsActionPerformed
+
+    private void itemLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemLoginActionPerformed
+        new LoginForm(db).setVisible(true);
+        dispose();
+    }//GEN-LAST:event_itemLoginActionPerformed
+
+    private void itemRegisterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemRegisterActionPerformed
+        new RegisterForm(db).setVisible(true);
+        dispose();
+    }//GEN-LAST:event_itemRegisterActionPerformed
+
+    private void itemExitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemExitActionPerformed
+        new LoginForm(db).setVisible(true);
+        dispose();
+    }//GEN-LAST:event_itemExitActionPerformed
+
     public static void main(String args[]) {
-    com.formdev.flatlaf.FlatLightLaf.setup();
-    javax.swing.UIManager.put("Button.arc", 12);
-    javax.swing.UIManager.put("Component.arc", 12);
-    javax.swing.UIManager.put("TextComponent.arc", 12);
-    try {
-        Connect db = new Connect();
-        new ClientForm(db, null).setVisible(true);
-    } catch (java.sql.SQLException ex) {
-        javax.swing.JOptionPane.showMessageDialog(null, "Грешка с базата:\n" + ex.getMessage());
+        com.formdev.flatlaf.FlatLightLaf.setup();
+        javax.swing.UIManager.put("Button.arc", 12);
+        javax.swing.UIManager.put("Component.arc", 12);
+        javax.swing.UIManager.put("TextComponent.arc", 12);
+        try {
+            Connect db = new Connect();
+            new ClientForm(db, null).setVisible(true);
+        } catch (java.sql.SQLException ex) {
+            javax.swing.JOptionPane.showMessageDialog(null, "Грешка с базата:\n" + ex.getMessage());
+        }
     }
-}
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBuy;
