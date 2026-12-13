@@ -1,6 +1,5 @@
 package app;
 
-import com.formdev.flatlaf.FlatLightLaf;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import javax.swing.JComboBox;
@@ -102,20 +101,5 @@ public class BuyTicketDialog {
             }
             return false;
         }
-    }
-    //Test main
-    public static void main(String[] args) throws SQLException {
-        FlatLightLaf.setup();
-        javax.swing.UIManager.put("Button.arc", 12);
-        javax.swing.UIManager.put("Component.arc", 12);
-        javax.swing.UIManager.put("TextComponent.arc", 12);
-
-        Connect db = new Connect();
-        User user = new User(2, "Иван Петров", "ivan.petrov@abv.bg", "ivan", "user", 60);
-        Screening s = new Screening(7, 3, 1, "2026-12-14", "14:40", 14.50, "Код: Орион", "Зала 1", 2);
-        boolean bought = show(null, db, user, s);
-        System.out.println("Купен: " + bought);
-        User fromDb = new UserRepository(db).login("ivan", "1234".toCharArray());
-        System.out.println("Точки в базата: " + fromDb.getPoints());
     }
 }
