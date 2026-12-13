@@ -130,7 +130,7 @@ public class LoginForm extends javax.swing.JFrame {
         char[] password = pwdPass.getPassword();
 
         if (username.isEmpty() || password.length == 0) {
-            JOptionPane.showMessageDialog(this, "Въведете потребител и парола",
+            JOptionPane.showMessageDialog(this, "Въведете логин и парола",
                     "Вход", JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -141,9 +141,7 @@ public class LoginForm extends javax.swing.JFrame {
             if (user != null) {
                 if (user.isAdmin()) {
                     new AdminMoviesForm(db).setVisible(true);
-                    dispose();
                 } else {
-                    JOptionPane.showMessageDialog(this, "Добре дошли, " + user.getFullName() + "!");
                     new ClientForm(db, user).setVisible(true);
                 }
                 dispose();
@@ -171,7 +169,6 @@ public class LoginForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnRegisterActionPerformed
 
     private void btnGuestActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuestActionPerformed
-        JOptionPane.showMessageDialog(this, "Добре дошли, гост!");
         new ClientForm(db, null).setVisible(true);
         dispose();
     }//GEN-LAST:event_btnGuestActionPerformed

@@ -19,8 +19,8 @@ public class AdminMoviesForm extends javax.swing.JFrame {
         movieRepo = new MovieRepository(db);
         initComponents();
         setIconImage(Images.appIcon());
-        setLocationRelativeTo(null);
         setSize(1000, 650);
+        setLocationRelativeTo(null);
 
         model = (DefaultTableModel) tblMovies.getModel();
         model.setColumnIdentifiers(new String[]{"ID", "Заглавие", "Жанр", "Минути", "Възраст", "Премиера"});
