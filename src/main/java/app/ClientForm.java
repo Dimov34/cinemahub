@@ -24,6 +24,7 @@ public class ClientForm extends javax.swing.JFrame {
         movieRepo = new MovieRepository(db);
         listModel = new DefaultListModel<>();
         initComponents();
+        lblCountdown.setVisible(false);
         timer = new javax.swing.Timer(1000, new java.awt.event.ActionListener() {
             @Override
             public void actionPerformed(java.awt.event.ActionEvent e) {
@@ -119,12 +120,14 @@ public class ClientForm extends javax.swing.JFrame {
     private void startCountdown(Movie m) {
         timer.stop();
         lblCountdown.setText("");
+        lblCountdown.setVisible(false);
         if (m == null || cmbShow.getSelectedIndex() != 1) {
             return;
         }
         try {
             secondsLeft = movieRepo.secondsToPremiere(m.getId());
             showTime();
+            lblCountdown.setVisible(true);
             timer.start();
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(), "Грешка", JOptionPane.ERROR_MESSAGE);
@@ -173,12 +176,13 @@ public class ClientForm extends javax.swing.JFrame {
         pnlCenter = new javax.swing.JPanel();
         pnlInfo = new javax.swing.JPanel();
         lblPoster = new javax.swing.JLabel();
-        pnlInfo2 = new javax.swing.JPanel();
-        lblTitle = new javax.swing.JLabel();
-        lblDetails = new javax.swing.JLabel();
+        pnlText = new javax.swing.JPanel();
         lblCountdown = new javax.swing.JLabel();
         jspDescription = new javax.swing.JScrollPane();
         txtDescription = new javax.swing.JTextArea();
+        pnlTop = new javax.swing.JPanel();
+        lblTitle = new javax.swing.JLabel();
+        lblDetails = new javax.swing.JLabel();
         lblScreenings = new javax.swing.JLabel();
         jspScreenings = new javax.swing.JScrollPane();
         tblScreenings = new javax.swing.JTable();
@@ -262,20 +266,11 @@ public class ClientForm extends javax.swing.JFrame {
         lblPoster.setPreferredSize(new java.awt.Dimension(150, 224));
         pnlInfo.add(lblPoster, java.awt.BorderLayout.WEST);
 
-        pnlInfo2.setLayout(new java.awt.GridLayout(4, 0));
-
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 17)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(30, 42, 58));
-        lblTitle.setText("jLabel1");
-        pnlInfo2.add(lblTitle);
-
-        lblDetails.setForeground(new java.awt.Color(83, 83, 84));
-        lblDetails.setText("jLabel2");
-        pnlInfo2.add(lblDetails);
+        pnlText.setLayout(new java.awt.BorderLayout(0, 8));
 
         lblCountdown.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblCountdown.setForeground(new java.awt.Color(30, 42, 58));
-        pnlInfo2.add(lblCountdown);
+        pnlText.add(lblCountdown, java.awt.BorderLayout.SOUTH);
 
         txtDescription.setEditable(false);
         txtDescription.setColumns(20);
@@ -285,9 +280,22 @@ public class ClientForm extends javax.swing.JFrame {
         txtDescription.setOpaque(false);
         jspDescription.setViewportView(txtDescription);
 
-        pnlInfo2.add(jspDescription);
+        pnlText.add(jspDescription, java.awt.BorderLayout.CENTER);
 
-        pnlInfo.add(pnlInfo2, java.awt.BorderLayout.CENTER);
+        pnlTop.setLayout(new java.awt.GridLayout(2, 1, 0, 4));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 17)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(30, 42, 58));
+        lblTitle.setText("jLabel1");
+        pnlTop.add(lblTitle);
+
+        lblDetails.setForeground(new java.awt.Color(83, 83, 84));
+        lblDetails.setText("jLabel2");
+        pnlTop.add(lblDetails);
+
+        pnlText.add(pnlTop, java.awt.BorderLayout.NORTH);
+
+        pnlInfo.add(pnlText, java.awt.BorderLayout.CENTER);
 
         pnlCenter.add(pnlInfo, java.awt.BorderLayout.NORTH);
 
@@ -484,9 +492,10 @@ public class ClientForm extends javax.swing.JFrame {
     private javax.swing.JPanel pnlHeader;
     private javax.swing.JPanel pnlHeader2;
     private javax.swing.JPanel pnlInfo;
-    private javax.swing.JPanel pnlInfo2;
     private javax.swing.JPanel pnlLeft;
     private javax.swing.JPanel pnlLeft2;
+    private javax.swing.JPanel pnlText;
+    private javax.swing.JPanel pnlTop;
     private javax.swing.JTable tblScreenings;
     private javax.swing.JTextArea txtDescription;
     // End of variables declaration//GEN-END:variables
