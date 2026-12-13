@@ -15,6 +15,8 @@ public class ClientForm extends javax.swing.JFrame {
     private final DefaultListModel<Movie> listModel;
     private final DefaultTableModel screeningsModel;
     private ArrayList<Screening> screenings = new ArrayList<>();
+    private final javax.swing.Timer timer;
+    private int secondsLeft;
 
     public ClientForm(Connect db, User user) {
         this.db = db;
@@ -22,6 +24,12 @@ public class ClientForm extends javax.swing.JFrame {
         movieRepo = new MovieRepository(db);
         listModel = new DefaultListModel<>();
         initComponents();
+        timer = new javax.swing.Timer(1000, new java.awt.event.ActionListener() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                tick();
+            }
+        });
         screeningsModel = (DefaultTableModel) tblScreenings.getModel();
         screeningsModel.setColumnIdentifiers(new String[]{"Дата", "Час", "Зала", "Цена"});
         tblScreenings.setDefaultEditor(Object.class, null);
@@ -108,6 +116,43 @@ public class ClientForm extends javax.swing.JFrame {
         }
     }
 
+    private void startCountdown(Movie m) {
+        timer.stop();
+        lblCountdown.setText("");
+        if (m == null || cmbShow.getSelectedIndex() != 1) {
+            return;
+        }
+        try {
+            secondsLeft = movieRepo.secondsToPremiere(m.getId());
+            showTime();
+            timer.start();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Грешка с базата:\n" + ex.getMessage(), "Грешка", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void tick() {
+        if (secondsLeft > 0) {
+            secondsLeft--;
+        }
+        showTime();
+        if (secondsLeft == 0) {
+            timer.stop();
+        }
+    }
+
+    private void showTime() {
+        if (secondsLeft == 0) {
+            lblCountdown.setText("Премиерата започна!");
+            return;
+        }
+        int days = secondsLeft / 86400;
+        int hours = secondsLeft % 86400 / 3600;
+        int minutes = secondsLeft % 3600 / 60;
+        int seconds = secondsLeft % 60;
+        lblCountdown.setText(String.format("До премиерата: %d дни %02d:%02d:%02d", days, hours, minutes, seconds));
+    }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -131,6 +176,7 @@ public class ClientForm extends javax.swing.JFrame {
         pnlInfo2 = new javax.swing.JPanel();
         lblTitle = new javax.swing.JLabel();
         lblDetails = new javax.swing.JLabel();
+        lblCountdown = new javax.swing.JLabel();
         jspDescription = new javax.swing.JScrollPane();
         txtDescription = new javax.swing.JTextArea();
         lblScreenings = new javax.swing.JLabel();
@@ -216,7 +262,7 @@ public class ClientForm extends javax.swing.JFrame {
         lblPoster.setPreferredSize(new java.awt.Dimension(150, 224));
         pnlInfo.add(lblPoster, java.awt.BorderLayout.WEST);
 
-        pnlInfo2.setLayout(new java.awt.GridLayout(3, 0));
+        pnlInfo2.setLayout(new java.awt.GridLayout(4, 0));
 
         lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 17)); // NOI18N
         lblTitle.setForeground(new java.awt.Color(30, 42, 58));
@@ -226,6 +272,10 @@ public class ClientForm extends javax.swing.JFrame {
         lblDetails.setForeground(new java.awt.Color(83, 83, 84));
         lblDetails.setText("jLabel2");
         pnlInfo2.add(lblDetails);
+
+        lblCountdown.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblCountdown.setForeground(new java.awt.Color(30, 42, 58));
+        pnlInfo2.add(lblCountdown);
 
         txtDescription.setEditable(false);
         txtDescription.setColumns(20);
@@ -315,6 +365,7 @@ public class ClientForm extends javax.swing.JFrame {
             txtDescription.setText("");
             lblStatus.setText("Няма избран филм");
             loadScreenings(null);
+            startCountdown(null);
             return;
         }
         lblPoster.setIcon(Images.poster(m.getPoster(), 150, 224));
@@ -324,6 +375,7 @@ public class ClientForm extends javax.swing.JFrame {
         txtDescription.setText(m.getDescription() == null ? "" : m.getDescription());
         lblStatus.setText("Избран филм: " + m.getTitle());
         loadScreenings(m);
+        startCountdown(m);
     }//GEN-LAST:event_lstMoviesValueChanged
 
     private void cmbShowActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbShowActionPerformed
@@ -365,17 +417,20 @@ public class ClientForm extends javax.swing.JFrame {
 
     private void itemLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemLoginActionPerformed
         new LoginForm(db).setVisible(true);
+        timer.stop();
         dispose();
     }//GEN-LAST:event_itemLoginActionPerformed
 
     private void itemRegisterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemRegisterActionPerformed
         new LoginForm(db).setVisible(true);
         new RegisterForm(db).setVisible(true);
+        timer.stop();
         dispose();
     }//GEN-LAST:event_itemRegisterActionPerformed
 
     private void itemExitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itemExitActionPerformed
         new LoginForm(db).setVisible(true);
+        timer.stop();
         dispose();
     }//GEN-LAST:event_itemExitActionPerformed
 
@@ -411,6 +466,7 @@ public class ClientForm extends javax.swing.JFrame {
     private javax.swing.JScrollPane jspMovies;
     private javax.swing.JScrollPane jspScreenings;
     private javax.swing.JLabel lblBuy;
+    private javax.swing.JLabel lblCountdown;
     private javax.swing.JLabel lblDetails;
     private javax.swing.JLabel lblGenre;
     private javax.swing.JLabel lblGreeting;

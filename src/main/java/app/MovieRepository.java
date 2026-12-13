@@ -152,4 +152,22 @@ public class MovieRepository {
         }
         return list;
     }
+
+    public int secondsToPremiere(int movieId) throws SQLException {
+        String sql = """
+                     SELECT CAST(strftime('%s', premiere) AS INTEGER)
+                          - CAST(strftime('%s', 'now', 'localtime') AS INTEGER)
+                     FROM movies
+                     WHERE id = ?
+                     """;
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, movieId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next() && rs.getInt(1) > 0) {
+                    return rs.getInt(1);
+                }
+                return 0;
+            }
+        }
+    }
 }
