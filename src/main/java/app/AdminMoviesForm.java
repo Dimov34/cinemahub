@@ -203,6 +203,8 @@ public class AdminMoviesForm extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Администратор - CinemaHub");
 
+        jPanel1.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12));
+
         lblGenre.setText("Жанр:");
         jPanel1.add(lblGenre);
 
@@ -218,10 +220,12 @@ public class AdminMoviesForm extends javax.swing.JFrame {
         btnSearch.setBackground(new java.awt.Color(0, 0, 153));
         btnSearch.setForeground(new java.awt.Color(255, 255, 255));
         btnSearch.setText("Търси");
+        btnSearch.setPreferredSize(new java.awt.Dimension(120, 36));
         btnSearch.addActionListener(this::btnSearchActionPerformed);
         jPanel1.add(btnSearch);
 
         btnRefresh.setText("Презареди");
+        btnRefresh.setPreferredSize(new java.awt.Dimension(120, 36));
         btnRefresh.addActionListener(this::btnRefreshActionPerformed);
         jPanel1.add(btnRefresh);
 
@@ -230,6 +234,7 @@ public class AdminMoviesForm extends javax.swing.JFrame {
 
         getContentPane().add(jPanel1, java.awt.BorderLayout.PAGE_START);
 
+        jPanel2.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 8, 8, 12));
         jPanel2.setPreferredSize(new java.awt.Dimension(230, 400));
         jPanel2.setLayout(new java.awt.BorderLayout());
 
@@ -251,22 +256,31 @@ public class AdminMoviesForm extends javax.swing.JFrame {
 
         getContentPane().add(jPanel2, java.awt.BorderLayout.LINE_END);
 
+        jPanel3.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12));
         jPanel3.setLayout(new java.awt.BorderLayout());
 
         lblStatus.setText("Няма избран филм");
+        lblStatus.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 12, 4, 12));
         jPanel3.add(lblStatus, java.awt.BorderLayout.PAGE_START);
 
         jPanel4.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
 
+        btnAdd.setBackground(new java.awt.Color(30, 42, 58));
+        btnAdd.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnAdd.setForeground(new java.awt.Color(242, 177, 52));
         btnAdd.setText("Добави...");
+        btnAdd.setBorderPainted(false);
+        btnAdd.setPreferredSize(new java.awt.Dimension(120, 36));
         btnAdd.addActionListener(this::btnAddActionPerformed);
         jPanel4.add(btnAdd);
 
         btnEdit.setText("Промени...");
+        btnEdit.setPreferredSize(new java.awt.Dimension(120, 36));
         btnEdit.addActionListener(this::btnEditActionPerformed);
         jPanel4.add(btnEdit);
 
         btnDelete.setText("Изтрий");
+        btnDelete.setPreferredSize(new java.awt.Dimension(120, 36));
         btnDelete.addActionListener(this::btnDeleteActionPerformed);
         jPanel4.add(btnDelete);
 
@@ -274,6 +288,7 @@ public class AdminMoviesForm extends javax.swing.JFrame {
 
         getContentPane().add(jPanel3, java.awt.BorderLayout.PAGE_END);
 
+        jScrollPane1.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 12, 0, 12));
         jScrollPane1.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 jScrollPane1MouseClicked(evt);

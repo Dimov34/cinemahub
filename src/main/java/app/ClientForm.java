@@ -150,8 +150,14 @@ public class ClientForm extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("CinemaHub");
         setBackground(new java.awt.Color(30, 42, 58));
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowActivated(java.awt.event.WindowEvent evt) {
+                formWindowActivated(evt);
+            }
+        });
 
         pnlHeader.setBackground(new java.awt.Color(30, 42, 58));
+        pnlHeader.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 16, 10, 16));
         pnlHeader.setLayout(new java.awt.BorderLayout());
 
         lblLogo.setFont(new java.awt.Font("Segoe UI", 1, 17)); // NOI18N
@@ -173,8 +179,9 @@ public class ClientForm extends javax.swing.JFrame {
 
         getContentPane().add(pnlHeader, java.awt.BorderLayout.NORTH);
 
+        pnlLeft.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 8));
         pnlLeft.setPreferredSize(new java.awt.Dimension(250, 400));
-        pnlLeft.setLayout(new java.awt.BorderLayout());
+        pnlLeft.setLayout(new java.awt.BorderLayout(8, 8));
 
         pnlLeft2.setLayout(new java.awt.GridLayout(4, 1));
 
@@ -201,9 +208,10 @@ public class ClientForm extends javax.swing.JFrame {
 
         getContentPane().add(pnlLeft, java.awt.BorderLayout.WEST);
 
-        pnlCenter.setLayout(new java.awt.BorderLayout());
+        pnlCenter.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 8, 12, 8));
+        pnlCenter.setLayout(new java.awt.BorderLayout(8, 8));
 
-        pnlInfo.setLayout(new java.awt.BorderLayout());
+        pnlInfo.setLayout(new java.awt.BorderLayout(8, 8));
 
         lblPoster.setPreferredSize(new java.awt.Dimension(150, 224));
         pnlInfo.add(lblPoster, java.awt.BorderLayout.WEST);
@@ -261,6 +269,7 @@ public class ClientForm extends javax.swing.JFrame {
         btnBuy.setForeground(new java.awt.Color(242, 177, 52));
         btnBuy.setText("Купи билет...");
         btnBuy.setBorderPainted(false);
+        btnBuy.setPreferredSize(new java.awt.Dimension(120, 36));
         btnBuy.addActionListener(this::btnBuyActionPerformed);
         pnlCenter2.add(btnBuy, java.awt.BorderLayout.LINE_END);
 
@@ -269,6 +278,7 @@ public class ClientForm extends javax.swing.JFrame {
         getContentPane().add(pnlCenter, java.awt.BorderLayout.CENTER);
 
         lblStatus.setText("Няма избран филм.");
+        lblStatus.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 12, 4, 12));
         getContentPane().add(lblStatus, java.awt.BorderLayout.SOUTH);
 
         menuMain.setText("Меню");
@@ -345,6 +355,7 @@ public class ClientForm extends javax.swing.JFrame {
         boolean bought = BuyTicketDialog.show(this, db, user, s);
         if (bought) {
             loadScreenings(lstMovies.getSelectedValue());
+            lblPoints.setText(user.getPoints() + " точки");
         }
     }//GEN-LAST:event_btnBuyActionPerformed
 
@@ -367,6 +378,12 @@ public class ClientForm extends javax.swing.JFrame {
         new LoginForm(db).setVisible(true);
         dispose();
     }//GEN-LAST:event_itemExitActionPerformed
+
+    private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
+        if (user != null) {
+            lblPoints.setText(user.getPoints() + " точки");
+        }
+    }//GEN-LAST:event_formWindowActivated
 
     public static void main(String args[]) {
         com.formdev.flatlaf.FlatLightLaf.setup();
